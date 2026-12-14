@@ -1,0 +1,16 @@
+@use "./helpers/variables";
+@use "./helpers/mixins" as mx;
+@use "sass:meta";
+
+:root {
+  --vw: 1440;
+  --multiplier: 100vw;
+
+  @include mx.mobile {
+    --vw: 375;
+  }
+
+  @each $name, $value in meta.module-variables("variables") {
+    --#{$name}: #{$value};
+  }
+}

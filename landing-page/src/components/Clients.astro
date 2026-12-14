@@ -1,0 +1,86 @@
+---
+import { Image } from "astro:assets";
+import wknd from "../assets/wknd.svg";
+import thenudge from "../assets/thenudgeinstitute.png";
+import northofzero from "../assets/northofzero.svg";
+import thedelta from "../assets/thedelta.png";
+import circle from "../assets/circle.svg";
+---
+
+<div class="row">
+  <span id="wknd">
+    <Image src={wknd} class="wknd-image" alt="wknd" />
+  </span>
+  <span id="thenudge" class="thenudge">
+    <Image src={thenudge} class="thenudge-image" alt="the/nudge institute" />
+  </span>
+  <span id="North of Zero">
+    <Image src={northofzero} class="northofzero-image" alt="North of Zero" />
+  </span>
+  <span id="the^delta" class="thedelta">
+    <Image src={thedelta} class="thedelta-image" alt="the^delta" />
+  </span>
+  <span id="thecircle" class="circle">
+    <Image src={circle} class="circle-image" alt="Circle India" />
+  </span>
+</div>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+
+  .row {
+    display: flex;
+    gap: fn.toVw(40);
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+
+    @include mx.mobile {
+      gap: fn.toVw(20);
+    }
+  }
+
+  .wknd-image {
+    width: fn.toVw(100);
+    height: auto;
+    object-fit: contain;
+
+    @include mx.mobile {
+      width: fn.toVw(50);
+    }
+  }
+
+  .thedelta-image {
+    width: fn.toVw(100);
+
+    @include mx.mobile {
+      width: fn.toVw(50);
+    }
+  }
+
+  .circle-image {
+    width: fn.toVw(100);
+
+    @include mx.mobile {
+      width: fn.toVw(50);
+    }
+  }
+
+  .thenudge-image {
+    width: fn.toVw(100);
+
+    @include mx.mobile {
+      width: fn.toVw(50);
+    }
+  }
+
+  .northofzero-image {
+    width: fn.toVw(100);
+
+    @include mx.mobile {
+      width: fn.toVw(50);
+    }
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+import { Image } from "astro:assets";
+import globe from "../assets/globe.png";
+import hand from "../assets/hand.png";
+import mac from "../assets/mac.png";
+---
+
+<div class="line">
+  <div class="line-item">
+    <p>I build</p>
+    <div id="build" class="">
+      <div class="globe-container">
+        <Image src={globe} alt="" class="globe" />
+        <p class="fancy-text globe-text-1">studioblr.com</p>
+        <p class="fancy-text globe-text-2">websites</p>
+      </div>
+    </div>
+  </div>
+  <div class="line-item">
+    <p>, design</p>
+    <div id="design" class="">
+      <div class="hand-container">
+        <Image src={hand} alt="" class="hand" />
+        <p class="fancy-text hand-text">Apps</p>
+      </div>
+    </div>
+  </div>
+  <div class="line-item">
+    <p>, and setup</p>
+    <div id="setup" class="">
+      <div class="mac-container">
+        <Image src={mac} alt="" class="mac" />
+        <p class="fancy-text mac-text">IT Systems</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+
+  .line {
+    display: flex;
+    gap: fn.toVw(40);
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+
+    @include mx.mobile {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+      gap: fn.toVw(0);
+    }
+  }
+
+  .line-item {
+    display: flex;
+    flex-direction: row;
+    gap: fn.toVw(50);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fancy-text {
+    // Unbounded is a variable font (200-900), so a slightly higher weight gives
+    // the "thicker edge" look with the same gradient in every browser.
+    font-weight: 500;
+    font-size: fn.toVw(17.5);
+    line-height: fn.toVw(22);
+
+    background: linear-gradient(180deg, #6d9669 0%, #2e7093 100%), #000000;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+
+    @include mx.mobile {
+      font-size: fn.toVw(12);
+    }
+  }
+
+  .globe-container {
+    position: relative;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .globe {
+      width: fn.toVw(80);
+    }
+
+    .globe-text-1 {
+      position: absolute;
+      top: 28%;
+      left: -10%;
+      rotate: -20deg;
+      text-transform: uppercase;
+      font-size: fn.toVw(12);
+    }
+
+    .globe-text-2 {
+    }
+  }
+
+  .dashboard-container {
+    position: relative;
+
+    .dashboard {
+      width: fn.toVw(80);
+
+      @include mx.mobile {
+        width: fn.toVw(50);
+      }
+    }
+  }
+
+  .hand-container {
+    position: relative;
+
+    .hand {
+      touch-action: none;
+      user-select: none;
+      width: fn.toVw(136.65);
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+
+      @include mx.mobile {
+        width: fn.toVw(50);
+      }
+    }
+
+    .hand-text {
+      position: absolute;
+      top: 55%;
+      left: 43%;
+      rotate: -11deg;
+      transform: translate(-50%, -50%);
+
+      @include mx.mobile {
+        font-size: fn.toVw(10);
+      }
+    }
+  }
+
+  .mac-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .mac {
+      width: fn.toVw(80);
+
+      @include mx.mobile {
+        width: fn.toVw(50);
+      }
+    }
+
+    .mac-text {
+    }
+  }
+</style>

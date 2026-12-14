@@ -1,0 +1,264 @@
+// styles.scss
+@use "functions" as fn;
+@use "variables" as var;
+
+// Responsive
+@mixin mobile() {
+  @media (max-width: 767.98px) {
+    @content;
+  }
+}
+
+@mixin desktop() {
+  @media (min-width: 767.99px) {
+    @content;
+  }
+}
+
+// Typography
+@mixin font-heading1(
+  $family: var.$font-family-title,
+  $size: var.$font-size-heading1,
+  $size-m: var.$font-size-heading1-m,
+  $weight: 400,
+  $line: 0.92,
+  $letter: -0.04em,
+  $transform: uppercase
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-heading2(
+  $family: var.$font-family-title,
+  $size: var.$font-size-heading2,
+  $size-m: var.$font-size-heading2-m,
+  $weight: 400,
+  $line: 0.92,
+  $letter: -0.04em,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-heading3(
+  $family: var.$font-family-title,
+  $size: var.$font-size-heading3,
+  $size-m: var.$font-size-heading3-m,
+  $weight: 400,
+  $line: 1.05,
+  $letter: -0.04em,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-heading4(
+  $family: var.$font-family-title,
+  $size: var.$font-size-heading4,
+  $size-m: var.$font-size-heading4-m,
+  $weight: 400,
+  $line: 0.92,
+  $letter: -0.04em,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-body1(
+  $family: var.$font-family-main,
+  $size: var.$font-size-body1,
+  $size-m: var.$font-size-body1-m,
+  $weight: 400,
+  $line: 1.21,
+  $letter: null,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-body2(
+  $family: var.$font-family-main,
+  $size: var.$font-size-body2,
+  $size-m: var.$font-size-body2-m,
+  $weight: 400,
+  $line: 1.21,
+  $letter: null,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-subtitle1(
+  $family: var.$font-family-title,
+  $size: var.$font-size-subtitle1,
+  $size-m: var.$font-size-subtitle1-m,
+  $weight: 400,
+  $line: 0.92,
+  $letter: -0.04em,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin font-caption1(
+  $family: var.$font-family-main,
+  $size: var.$font-size-caption1,
+  $size-m: var.$font-size-caption1-m,
+  $weight: 400,
+  $line: 1.21,
+  $letter: null,
+  $transform: null
+) {
+  font-family: $family;
+  font-size: fn.toVw($size);
+  font-weight: $weight;
+  line-height: $line;
+  letter-spacing: $letter;
+  text-transform: $transform;
+
+  @if ($size-m != null) {
+    @include mobile() {
+      font-size: fn.toVw($size-m);
+    }
+  }
+}
+
+@mixin grid($column-gap: 0, $column-gap-m: 0, $row-gap: 0, $row-gap-m: 0) {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: fn.toVw($column-gap);
+  row-gap: fn.toVw($row-gap);
+
+  @media (max-width: 620px) {
+    grid-template-columns: repeat(6, 1fr);
+    column-gap: fn.toVw($column-gap-m);
+    row-gap: fn.toVw($row-gap-m);
+  }
+}
+
+@mixin grid-item(
+  $start: 1,
+  $end: -1,
+  $order: null,
+  $start-m: 1,
+  $end-m: -1,
+  $order-m: null
+) {
+  grid-column-start: $start;
+  grid-column-end: $end;
+  order: $order;
+
+  @media (max-width: 620px) {
+    grid-column-start: $start-m;
+    grid-column-end: $end-m;
+    order: $order-m;
+  }
+}
+
+// Etc
+@mixin text-underline($color: currentColor) {
+  color: $color;
+  width: fit-content;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+
+  &:not(.btn, button) {
+    &::before {
+      content: "";
+      width: 100%;
+      height: 1px;
+      background: $color;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      transform-origin: left;
+      transform: scale3d(1, 1, 1);
+      transition: transform var(--transition-default);
+      pointer-events: none;
+    }
+
+    &:hover::before {
+      transform-origin: right;
+      transform: scale3d(0, 1, 1);
+    }
+  }
+}

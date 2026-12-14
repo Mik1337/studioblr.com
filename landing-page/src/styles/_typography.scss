@@ -1,0 +1,34 @@
+// styles.scss
+@use "./helpers/mixins" as mx;
+
+.font-heading1 {
+  @include mx.font-heading1;
+}
+
+.font-heading2 {
+  @include mx.font-heading2;
+}
+
+.font-heading3 {
+  @include mx.font-heading3;
+}
+
+.font-heading4 {
+  @include mx.font-heading4;
+}
+
+.font-body1 {
+  @include mx.font-body1;
+}
+
+.font-body2 {
+  @include mx.font-body2;
+}
+
+.font-caption1 {
+  @include mx.font-caption1;
+}
+
+.font-subtitle1 {
+  @include mx.font-subtitle1;
+}

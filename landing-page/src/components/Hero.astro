@@ -1,0 +1,122 @@
+---
+import { Image } from "astro:assets";
+import Intro from "./Intro.astro";
+import Clients from "./Clients.astro";
+import cover from "../assets/vidhanasoudha.png";
+import logo from "../assets/studioblr.svg";
+---
+
+<div id="container">
+  <main class="main">
+    <div class="cover">
+      <Image
+        src={cover}
+        alt=""
+        class="cover-image"
+        loading="eager"
+        sizes="100vw"
+        widths={[768, 1440, 2556]}
+      />
+      <Image src={logo} alt="Studio BLR" class="studio-blr" loading="eager" />
+    </div>
+    <div class="content">
+      <Intro />
+      <div class="row-2">
+        <p>for brands like</p>
+      </div>
+      <Clients />
+    </div>
+  </main>
+</div>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+
+  #container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .cover {
+    width: 100%;
+    height: fn.toVw(400);
+    position: relative;
+
+    @include mx.mobile {
+      height: fn.toVw(196);
+    }
+
+    background: radial-gradient(
+      92.46% 198.73% at 12.85% 100%,
+      #085c00 0%,
+      #003c5c 50%,
+      #ad361b 100%
+    );
+  }
+
+  .cover-image {
+    position: absolute;
+    width: 100vw;
+    height: 100%;
+    bottom: -4%;
+    object-fit: cover;
+    mix-blend-mode: color-dodge;
+    opacity: 0.2;
+    touch-action: none;
+    pointer-events: none;
+
+    @include mx.mobile {
+      bottom: -21%;
+      object-fit: contain;
+      width: 100%;
+      //   height: fn.toVw(196);
+    }
+  }
+
+  .studio-blr {
+    position: absolute;
+    top: 80%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: fn.toVw(100);
+    object-fit: contain;
+    mix-blend-mode: luminosity;
+
+    @include mx.mobile {
+      width: 80%;
+      height: fn.toVw(60);
+    }
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: fn.toVw(50);
+    width: 100%;
+
+    padding-top: fn.toVw(40);
+    align-items: center;
+  }
+
+  row-2 {
+    display: flex;
+    gap: fn.toVw(40);
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+</style>
