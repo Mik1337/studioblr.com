@@ -9,19 +9,19 @@ import circle from "../assets/circle.svg";
 
 <div class="row">
   <span id="wknd">
-    <Image src={wknd} class="wknd-image" alt="wknd" />
+    <Image src={wknd} class="client wknd-image" alt="wknd" />
   </span>
   <span id="thenudge" class="thenudge">
-    <Image src={thenudge} class="thenudge-image" alt="the/nudge institute" />
+    <Image src={thenudge} class="client thenudge-image" alt="the/nudge institute" />
   </span>
   <span id="North of Zero">
-    <Image src={northofzero} class="northofzero-image" alt="North of Zero" />
+    <Image src={northofzero} class="client northofzero-image" alt="North of Zero" />
   </span>
   <span id="the^delta" class="thedelta">
-    <Image src={thedelta} class="thedelta-image" alt="the^delta" />
+    <Image src={thedelta} class="client thedelta-image" alt="the^delta" />
   </span>
   <span id="thecircle" class="circle">
-    <Image src={circle} class="circle-image" alt="Circle India" />
+    <Image src={circle} class="client circle-image" alt="Circle India" />
   </span>
 </div>
 
@@ -38,49 +38,37 @@ import circle from "../assets/circle.svg";
     height: 100%;
 
     @include mx.mobile {
-      gap: fn.toVw(20);
+      flex-wrap: wrap;
+      gap: 1rem 0.5rem;
+      max-width: 20rem;
+      height: auto;
+      @include mx.rise(4);
+
+      > span {
+        flex: 0 0 6rem;
+        height: 2.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
     }
   }
 
-  .wknd-image {
+  .client {
     width: fn.toVw(100);
     height: auto;
     object-fit: contain;
 
     @include mx.mobile {
-      width: fn.toVw(50);
-    }
-  }
-
-  .thedelta-image {
-    width: fn.toVw(100);
-
-    @include mx.mobile {
-      width: fn.toVw(50);
+      width: auto;
+      max-width: 100%;
+      max-height: 1.625rem;
     }
   }
 
   .circle-image {
-    width: fn.toVw(100);
-
     @include mx.mobile {
-      width: fn.toVw(50);
-    }
-  }
-
-  .thenudge-image {
-    width: fn.toVw(100);
-
-    @include mx.mobile {
-      width: fn.toVw(50);
-    }
-  }
-
-  .northofzero-image {
-    width: fn.toVw(100);
-
-    @include mx.mobile {
-      width: fn.toVw(50);
+      max-height: 2.5rem;
     }
   }
 </style>

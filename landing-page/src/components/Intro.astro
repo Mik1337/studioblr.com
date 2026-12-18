@@ -17,7 +17,7 @@ import mac from "../assets/mac.png";
     </div>
   </div>
   <div class="line-item">
-    <p>, design</p>
+    <p><span class="sep">,</span> design</p>
     <div id="design" class="">
       <div class="hand-container">
         <Image src={hand} alt="" class="hand" />
@@ -26,7 +26,7 @@ import mac from "../assets/mac.png";
     </div>
   </div>
   <div class="line-item">
-    <p>, and setup</p>
+    <p><span class="sep">,</span> and setup</p>
     <div id="setup" class="">
       <div class="mac-container">
         <Image src={mac} alt="" class="mac" />
@@ -50,9 +50,12 @@ import mac from "../assets/mac.png";
     height: 100%;
 
     @include mx.mobile {
+      display: grid;
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr;
-      gap: fn.toVw(0);
+      column-gap: 2.5rem;
+      row-gap: 0.25rem;
+      max-width: 22rem;
+      height: auto;
     }
   }
 
@@ -62,6 +65,41 @@ import mac from "../assets/mac.png";
     gap: fn.toVw(50);
     align-items: center;
     justify-content: center;
+
+    @include mx.mobile {
+      display: contents;
+
+      > p {
+        margin: 0;
+        justify-self: end;
+        align-self: center;
+        font-size: 1.25rem;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      > div {
+        justify-self: start;
+        width: 6rem;
+        height: 6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      @for $n from 1 through 3 {
+        &:nth-child(#{$n}) > * {
+          @include mx.rise($n - 1);
+        }
+      }
+    }
+  }
+
+  .sep {
+    @include mx.mobile {
+      display: none;
+    }
   }
 
   .fancy-text {
@@ -78,7 +116,9 @@ import mac from "../assets/mac.png";
     color: transparent;
 
     @include mx.mobile {
-      font-size: fn.toVw(12);
+      font-size: 0.75rem;
+      line-height: 1;
+      white-space: nowrap;
     }
   }
 
@@ -92,6 +132,10 @@ import mac from "../assets/mac.png";
 
     .globe {
       width: fn.toVw(80);
+
+      @include mx.mobile {
+        width: 4.25rem;
+      }
     }
 
     .globe-text-1 {
@@ -101,6 +145,11 @@ import mac from "../assets/mac.png";
       rotate: -20deg;
       text-transform: uppercase;
       font-size: fn.toVw(12);
+
+      @include mx.mobile {
+        font-size: 0.5rem;
+        letter-spacing: 0.04em;
+      }
     }
 
     .globe-text-2 {
@@ -131,7 +180,7 @@ import mac from "../assets/mac.png";
       -ms-user-select: none;
 
       @include mx.mobile {
-        width: fn.toVw(50);
+        width: 5.75rem;
       }
     }
 
@@ -143,7 +192,7 @@ import mac from "../assets/mac.png";
       transform: translate(-50%, -50%);
 
       @include mx.mobile {
-        font-size: fn.toVw(10);
+        font-size: 0.75rem;
       }
     }
   }
@@ -159,7 +208,7 @@ import mac from "../assets/mac.png";
       width: fn.toVw(80);
 
       @include mx.mobile {
-        width: fn.toVw(50);
+        width: 4.25rem;
       }
     }
 

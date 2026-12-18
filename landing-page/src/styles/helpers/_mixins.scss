@@ -15,6 +15,18 @@
   }
 }
 
+// Motion
+// Staggered entrance; keyframes `rise` and `fade` live in base/_global.scss.
+@mixin rise($i: 0) {
+  animation: rise 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(#{$i} * 45ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: fade;
+    animation-duration: 200ms;
+  }
+}
+
 // Typography
 @mixin font-heading1(
   $family: var.$font-family-title,

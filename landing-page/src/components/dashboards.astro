@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets";
+import globe from "../assets/globe.png";
+---
+
+  <div class="line-item">
+    <p>I build</p>
+    <div id="build" class="">
+      <div class="globe-container">
+        <Image src={globe} alt="" class="globe" />
+        <p class="fancy-text globe-text-1">studioblr.com</p>
+        <p class="fancy-text globe-text-2">websites</p>
+      </div>
+    </div>
+  </div>
+
+	<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+	
+	  .line-item {
+    display: flex;
+    flex-direction: row;
+    gap: fn.toVw(50);
+    align-items: center;
+    justify-content: center;
+		}
+
+	</style>

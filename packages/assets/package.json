@@ -1,0 +1,13 @@
+{
+  "name": "@studioblr/assets",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "exports": {
+    "./astro": "./astro.js",
+    "./favicon/*": "./favicon/*"
+  },
+  "peerDependencies": {
+    "astro": ">=5"
+  }
+}

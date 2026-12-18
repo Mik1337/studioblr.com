@@ -27,6 +27,14 @@ import logo from "../assets/studioblr.svg";
       <Clients />
     </div>
   </main>
+  <footer class="footer">
+    <a
+      class="link"
+      href="https://wa.me/message/3HRHSASR2NPIG1"
+      target="_blank"
+      rel="noopener noreferrer">Contact me</a
+    >
+  </footer>
 </div>
 
 <style lang="scss">
@@ -108,6 +116,34 @@ import logo from "../assets/studioblr.svg";
 
     padding-top: fn.toVw(40);
     align-items: center;
+
+    @include mx.mobile {
+      gap: 2.5rem;
+      padding: 2.75rem 1.25rem 0;
+    }
+  }
+
+  .row-2 p {
+    @include mx.mobile {
+      margin: 0;
+      font-size: 0.6875rem;
+      line-height: 1.3;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-gray);
+      @include mx.rise(3);
+    }
+  }
+
+  .footer {
+    display: flex;
+    justify-content: center;
+    padding: fn.toVw(40) 0;
+
+    @include mx.mobile {
+      padding: 2.5rem 0 3rem;
+    }
   }
 
   row-2 {
