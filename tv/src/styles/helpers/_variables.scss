@@ -1,0 +1,50 @@
+@use "functions" as fn;
+
+// All unit number is using pixel measurement
+// (so dont forget to use functions before using it)
+
+/// Colors
+$color-primary: #2e7093;
+$color-secondary: #6d9669;
+$color-background: #ffffff;
+$color-text: #151517;
+$color-black: #000000;
+$color-white: #ffffff;
+$color-gray: #676767;
+
+/// Fonts
+
+// Font family
+$font-family-title: "Unbounded", sans-serif;
+$font-family-main: "Unbounded", sans-serif;
+
+// Font size
+// Heading / Headline
+$font-size-heading1: 80;
+$font-size-heading1-m: 36;
+$font-size-heading2: 70;
+$font-size-heading2-m: 38;
+$font-size-heading3: 66;
+$font-size-heading3-m: 36;
+$font-size-heading4: 40;
+$font-size-heading4-m: 20;
+
+// Body
+$font-size-body1: 18;
+$font-size-body1-m: 14;
+$font-size-body2: 14;
+$font-size-body2-m: 14;
+
+// Caption
+$font-size-caption1: 20;
+$font-size-caption1-m: 16;
+
+// Subtitle
+$font-size-subtitle1: 35;
+$font-size-subtitle1-m: 20;
+
+/// Motion
+$transition-duration: 0.8s;
+$transition-ease: cubic-bezier(0.17, 0.39, 0.21, 1.07);
+$transition-default: $transition-duration $transition-ease;
+$transition-delay: 0.15s;

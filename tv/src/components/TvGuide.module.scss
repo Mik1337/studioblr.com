@@ -1,0 +1,974 @@
+@use "~/styles/helpers/functions" as fn;
+
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$system-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+  ui-sans-serif, system-ui, sans-serif;
+
+// Quiet trigger in the bottom-left corner, where the old set picker lived.
+.trigger {
+  position: absolute;
+  bottom: max(#{fn.toVw(16)}, env(safe-area-inset-bottom));
+  left: #{fn.toVw(16)};
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: #{fn.toVw(7.2)};
+  padding: #{fn.toVw(7.2)} #{fn.toVw(11.2)};
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(24, 24, 28, 0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: rgba(245, 245, 247, 0.88);
+  font: 500 #{fn.toVw(13)} / 1 $system-font;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 14px -4px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 120ms $ease-out,
+    background-color 150ms $ease-out;
+
+  :global(html[data-room="light"]) & {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.78);
+    color: #1d1d1f;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 4px 14px -4px rgba(50, 25, 5, 0.25);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: rgba(34, 34, 38, 0.86);
+
+      :global(html[data-room="light"]) & {
+        background: rgba(255, 255, 255, 0.94);
+      }
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 226, 180, 0.85);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    backdrop-filter: none;
+    background: #1c1c1e;
+
+    :global(html[data-room="light"]) & {
+      background: #ffffff;
+    }
+  }
+}
+
+// The guide itself, lying flat on the floor at the set's foot with its
+// spine to the room. Sits in the room's size container, so it can read the
+// set's width (--tv) and the floor line (--ground).
+.book {
+  --bw: clamp(#{fn.toVw(88)}, calc(var(--tv) * 0.15), #{fn.toVw(128)});
+  --spine: calc(var(--bw) * 0.2);
+  --cover: calc(var(--bw) * 0.1);
+
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--ground) - var(--cover) - var(--spine) + 1.2cqh);
+  // Left of centre, inside the legs.
+  left: calc(50cqw - var(--tv) * 0.12 - var(--bw));
+  width: var(--bw);
+  height: calc(var(--cover) + var(--spine));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 #{fn.toVw(3.2)} #{fn.toVw(4)} rgba(0, 0, 0, 0.45));
+  transition:
+    transform 160ms $ease-out,
+    filter 420ms $ease-out;
+
+  // In the dark only the screen lights it.
+  :global(html[data-room="dark"]) & {
+    filter: brightness(0.6) drop-shadow(0 #{fn.toVw(3.2)} #{fn.toVw(4)} rgba(0, 0, 0, 0.45));
+  }
+
+  // The book is thin; its hit area isn't.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: #{fn.toVw(-9.6)} #{fn.toVw(-4.8)};
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(233, 205, 133, 0.85);
+    outline-offset: #{fn.toVw(5.6)};
+    border-radius: #{fn.toVw(4)};
+  }
+}
+
+// The front cover, seen from just above: narrower toward the back.
+.bookCover {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  left: 2%;
+  height: var(--cover);
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #4e1914, #6f241d);
+}
+
+// Cloth spine, gilt bands near each end and the title in gold foil.
+.bookSpine {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  height: var(--spine);
+  border-radius: calc(var(--spine) * 0.3);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 7%,
+      #d4b36a 7% 8.5%,
+      transparent 8.5% 91.5%,
+      #d4b36a 91.5% 93%,
+      transparent 93%
+    ),
+    linear-gradient(180deg, #a63a2e, #7f281f 55%, #5c1c16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  color: #e9cd85;
+  font: 700 calc(var(--spine) * 0.5) / 1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.triggerIcon {
+  width: #{fn.toVw(14.4)};
+  height: #{fn.toVw(14.4)};
+  opacity: 0.72;
+}
+
+.kbd {
+  padding: #{fn.toVw(2.4)} #{fn.toVw(5.6)};
+  border-radius: #{fn.toVw(4.8)};
+  background: rgba(255, 255, 255, 0.1);
+  font: 600 #{fn.toVw(11)} / 1 $system-font;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+
+  :global(html[data-room="light"]) & {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+// Modal: the room dims and softens behind a sheet of glass.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: clamp(#{fn.toVw(12)}, 3vw, #{fn.toVw(32)});
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(6px);
+  animation: fade-in 180ms $ease-out;
+
+  :global(html[data-room="light"]) & {
+    background: rgba(0, 0, 0, 0.22);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    backdrop-filter: none;
+  }
+}
+
+// System-style neutrals: labels, fills and separators at Apple's opacities,
+// with the accent reserved for what's selected.
+@mixin palette {
+  --surface: rgba(30, 30, 32, 0.86);
+  --surface-solid: #1c1c1e;
+  --sidebar: rgba(255, 255, 255, 0.03);
+  --raised: #636366;
+  --ink: #f5f5f7;
+  --muted: rgba(235, 235, 245, 0.6);
+  --faint: rgba(235, 235, 245, 0.3);
+  --rule: rgba(84, 84, 88, 0.48);
+  --fill: rgba(118, 118, 128, 0.24);
+  --hover: rgba(118, 118, 128, 0.16);
+  --accent: #0a84ff;
+  --tint: rgba(10, 132, 255, 0.22);
+  --live: #30d158;
+  --live-bg: rgba(48, 209, 88, 0.16);
+  --edge: rgba(255, 255, 255, 0.1);
+  --shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+
+  :global(html[data-room="light"]) & {
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #ffffff;
+    --sidebar: rgba(0, 0, 0, 0.025);
+    --raised: #ffffff;
+    --ink: #1d1d1f;
+    --muted: rgba(60, 60, 67, 0.6);
+    --faint: rgba(60, 60, 67, 0.3);
+    --rule: rgba(60, 60, 67, 0.13);
+    --fill: rgba(120, 120, 128, 0.12);
+    --hover: rgba(120, 120, 128, 0.08);
+    --accent: #007aff;
+    --tint: rgba(0, 122, 255, 0.12);
+    --live: #248a3d;
+    --live-bg: rgba(52, 199, 89, 0.14);
+    --edge: rgba(255, 255, 255, 0.9);
+    --shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.35), 0 8px 24px -8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.dialog {
+  @include palette;
+
+  display: flex;
+  flex-direction: column;
+  width: min(#{fn.toVw(960)}, 100%);
+  height: min(#{fn.toVw(680)}, 88dvh);
+  overflow: hidden;
+  border-radius: #{fn.toVw(22)};
+  background: var(--surface);
+  backdrop-filter: blur(40px) saturate(1.8);
+  color: var(--ink);
+  font-family: $system-font;
+  -webkit-font-smoothing: antialiased;
+  // A bright top edge, where light catches the glass.
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    var(--shadow);
+  transform-origin: 50% 40%;
+  animation: pop-in 240ms $ease-out;
+
+  @media (prefers-reduced-transparency: reduce) {
+    backdrop-filter: none;
+    background: var(--surface-solid);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: fade-in 160ms ease-out;
+  }
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(12)};
+  padding: #{fn.toVw(18)} #{fn.toVw(20)};
+  border-bottom: 0.5px solid var(--rule);
+}
+
+.searchIcon {
+  flex: none;
+  width: #{fn.toVw(20)};
+  height: #{fn.toVw(20)};
+  color: var(--muted);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 #{fn.toVw(19)} / 1.25 $system-font;
+  letter-spacing: -0.01em;
+  outline: none;
+  caret-color: var(--accent);
+
+  &::placeholder {
+    color: var(--faint);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.clear,
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 0;
+  background: var(--fill);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms $ease-out,
+    color 120ms $ease-out,
+    transform 100ms $ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--ink);
+    }
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  svg {
+    width: #{fn.toVw(12)};
+    height: #{fn.toVw(12)};
+    stroke-width: 2.6;
+  }
+}
+
+.clear {
+  width: #{fn.toVw(22)};
+  height: #{fn.toVw(22)};
+  border-radius: 50%;
+}
+
+.close {
+  padding: #{fn.toVw(5)} #{fn.toVw(9)};
+  border-radius: #{fn.toVw(7)};
+  font: 600 #{fn.toVw(11)} / 1 $system-font;
+  letter-spacing: 0.02em;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: #{fn.toVw(248)} minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+
+  @media (max-width: 680px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+// The sidebar is a slightly heavier material than the content beside it.
+.countries {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sidebar);
+  border-right: 0.5px solid var(--rule);
+
+  @media (max-width: 680px) {
+    border-right: 0;
+    border-bottom: 0.5px solid var(--rule);
+    max-height: #{fn.toVw(150)};
+  }
+}
+
+.railTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: #{fn.toVw(16)} #{fn.toVw(20)} #{fn.toVw(6)};
+  color: var(--muted);
+  font-size: #{fn.toVw(12)};
+  font-weight: 600;
+
+  span {
+    color: var(--faint);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.countryList {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: #{fn.toVw(2)} #{fn.toVw(10)} #{fn.toVw(12)};
+  scrollbar-width: thin;
+}
+
+.countryRow {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(10)};
+  width: 100%;
+  padding: #{fn.toVw(7)} #{fn.toVw(10)};
+  border: 0;
+  border-radius: #{fn.toVw(9)};
+  background: transparent;
+  color: var(--ink);
+  font: 400 #{fn.toVw(14)} / 1.25 $system-font;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms $ease-out;
+
+  &[data-active] {
+    background: var(--hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--hover);
+    }
+  }
+
+  &[data-selected] {
+    background: var(--tint);
+    font-weight: 600;
+
+    .count {
+      color: var(--accent);
+    }
+  }
+}
+
+.flag {
+  flex: none;
+  font-size: #{fn.toVw(18)};
+  line-height: 1;
+}
+
+.countryName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  color: var(--faint);
+  font-size: #{fn.toVw(12)};
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.channels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.channelHeader {
+  display: flex;
+  flex-direction: column;
+  gap: #{fn.toVw(12)};
+  padding: #{fn.toVw(18)} #{fn.toVw(20)} #{fn.toVw(12)};
+}
+
+// Large title: the country is the most important thing in the pane.
+.currentCountry {
+  display: flex;
+  align-items: baseline;
+  gap: #{fn.toVw(10)};
+  margin: 0;
+  font-size: #{fn.toVw(24)};
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+}
+
+.channelCount {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: #{fn.toVw(13)};
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+// Filter chips. The row fades at its ends rather than cutting a chip in half.
+.pills {
+  display: flex;
+  gap: #{fn.toVw(6)};
+  margin: 0 #{fn.toVw(-20)};
+  padding: 0 #{fn.toVw(20)};
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 #{fn.toVw(20)},
+    #000 calc(100% - #{fn.toVw(40)}),
+    transparent
+  );
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.pill {
+  flex: none;
+  height: #{fn.toVw(30)};
+  padding: 0 #{fn.toVw(13)};
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  font: 500 #{fn.toVw(13)} / 1 $system-font;
+  cursor: pointer;
+  transition:
+    background-color 140ms $ease-out,
+    color 140ms $ease-out,
+    transform 100ms $ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--rule);
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &[data-selected] {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: #{fn.toVw(2)} #{fn.toVw(10)} #{fn.toVw(12)};
+  border-top: 0.5px solid var(--rule);
+  scrollbar-width: thin;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(14)};
+  width: 100%;
+  min-height: #{fn.toVw(56)};
+  padding: #{fn.toVw(8)} #{fn.toVw(12)};
+  border: 0;
+  border-radius: #{fn.toVw(12)};
+  background: transparent;
+  color: var(--ink);
+  font-family: $system-font;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms $ease-out;
+
+  &[data-active] {
+    background: var(--hover);
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+}
+
+// Channel number: quiet tabular digits, no box competing with the name.
+.chNum,
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: #{fn.toVw(36)};
+  height: #{fn.toVw(36)};
+  border-radius: #{fn.toVw(10)};
+  background: var(--fill);
+  color: var(--muted);
+  font-size: #{fn.toVw(13)};
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+
+  svg {
+    width: #{fn.toVw(16)};
+    height: #{fn.toVw(16)};
+  }
+}
+
+.badge {
+  font-size: #{fn.toVw(18)};
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: #{fn.toVw(2)};
+}
+
+.rowName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: #{fn.toVw(15)};
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.rowMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: #{fn.toVw(13)};
+}
+
+// Status, not decoration: a dot and plain words.
+.live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: #{fn.toVw(6)};
+  padding: #{fn.toVw(4)} #{fn.toVw(10)};
+  border-radius: 999px;
+  background: var(--live-bg);
+  color: var(--live);
+  font-size: #{fn.toVw(12)};
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    width: #{fn.toVw(6)};
+    height: #{fn.toVw(6)};
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.empty {
+  margin: #{fn.toVw(48)} #{fn.toVw(16)};
+  color: var(--muted);
+  font-size: #{fn.toVw(15)};
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: #{fn.toVw(12)};
+  padding: #{fn.toVw(12)} #{fn.toVw(20)};
+  border-top: 0.5px solid var(--rule);
+}
+
+.setGroup {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(10)};
+}
+
+.setLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: #{fn.toVw(6)};
+  color: var(--muted);
+  font-size: #{fn.toVw(13)};
+  font-weight: 500;
+
+  svg {
+    width: #{fn.toVw(15)};
+    height: #{fn.toVw(15)};
+  }
+}
+
+// iOS segmented control: a raised thumb on a recessed track.
+.segmented {
+  display: inline-flex;
+  padding: #{fn.toVw(2)};
+  border-radius: #{fn.toVw(9)};
+  background: var(--fill);
+}
+
+.segment {
+  padding: #{fn.toVw(6)} #{fn.toVw(14)};
+  border: 0;
+  border-radius: #{fn.toVw(7)};
+  background: transparent;
+  color: var(--ink);
+  font: 500 #{fn.toVw(13)} / 1 $system-font;
+  cursor: pointer;
+  transition:
+    background-color 160ms $ease-out,
+    box-shadow 160ms $ease-out;
+
+  &[data-selected] {
+    background: var(--raised);
+    font-weight: 600;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.12),
+      0 3px 1px rgba(0, 0, 0, 0.04),
+      0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.hints {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(16)};
+  margin: 0;
+  color: var(--muted);
+  font-size: #{fn.toVw(12)};
+
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: #{fn.toVw(20)};
+    height: #{fn.toVw(20)};
+    margin-right: #{fn.toVw(4)};
+    padding: 0 #{fn.toVw(5)};
+    border-radius: #{fn.toVw(5)};
+    background: var(--fill);
+    color: var(--ink);
+    font: 600 #{fn.toVw(11)} / 1 $system-font;
+  }
+
+  @media (max-width: 680px) {
+    display: none;
+  }
+}
+
+// Phones: a bottom sheet with a tab for each list, so each gets the room.
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.4);
+
+  :global(html[data-room="light"]) & {
+    background: rgba(0, 0, 0, 0.22);
+  }
+}
+
+.sheet {
+  @include palette;
+
+  // Type in the sheet stays at a fixed point size like iOS, rather than
+  // growing with the phone's width.
+  --vw: 375;
+  --multiplier: 375px;
+
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  height: 90dvh;
+  border-radius: #{fn.toVw(20)} #{fn.toVw(20)} 0 0;
+  background: var(--surface-solid);
+  color: var(--ink);
+  font-family: $system-font;
+  -webkit-font-smoothing: antialiased;
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    0 -12px 40px -12px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+
+.sheetHandle {
+  flex: none;
+  margin: #{fn.toVw(8)} auto #{fn.toVw(8)};
+  background: var(--faint) !important;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: #{fn.toVw(4)} #{fn.toVw(16)} #{fn.toVw(10)};
+  padding: #{fn.toVw(2)};
+  border-radius: #{fn.toVw(9)};
+  background: var(--fill);
+}
+
+.tab {
+  padding: #{fn.toVw(6)} 0;
+  border: 0;
+  border-radius: #{fn.toVw(7)};
+  background: transparent;
+  color: var(--ink);
+  font: 500 #{fn.toVw(13)} / 1.1 $system-font;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms $ease-out,
+    box-shadow 160ms $ease-out;
+
+  &[data-selected] {
+    background: var(--raised);
+    font-weight: 600;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.12),
+      0 3px 1px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.sheetSearch {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(8)};
+  margin: 0 #{fn.toVw(16)} #{fn.toVw(10)};
+  padding: #{fn.toVw(7)} #{fn.toVw(10)};
+  border-radius: #{fn.toVw(10)};
+  background: var(--fill);
+
+  .searchIcon {
+    width: #{fn.toVw(15)};
+    height: #{fn.toVw(15)};
+  }
+
+  // 16px stops iOS zooming into the field.
+  .input {
+    font-size: 16px;
+  }
+}
+
+.sheetPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sheetChannelHeader {
+  display: flex;
+  flex-direction: column;
+  gap: #{fn.toVw(10)};
+  padding: #{fn.toVw(6)} #{fn.toVw(16)} #{fn.toVw(10)};
+
+  .currentCountry {
+    gap: #{fn.toVw(8)};
+    font-size: #{fn.toVw(20)};
+  }
+
+  .channelCount {
+    font-size: #{fn.toVw(12)};
+  }
+
+  .pills {
+    margin: 0 #{fn.toVw(-16)};
+    padding: 0 #{fn.toVw(16)};
+  }
+
+  .pill {
+    height: #{fn.toVw(28)};
+    padding: 0 #{fn.toVw(12)};
+    font-size: #{fn.toVw(12)};
+  }
+}
+
+.sheetList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: #{fn.toVw(4)} #{fn.toVw(8)} #{fn.toVw(8)};
+  border-top: 0.5px solid var(--rule);
+
+  .countryRow {
+    min-height: #{fn.toVw(44)};
+    padding: #{fn.toVw(8)} #{fn.toVw(12)};
+    font-size: #{fn.toVw(15)};
+  }
+
+  .flag {
+    font-size: #{fn.toVw(16)};
+  }
+
+  .count {
+    font-size: #{fn.toVw(11)};
+  }
+
+  .row {
+    gap: #{fn.toVw(12)};
+    min-height: #{fn.toVw(48)};
+    padding: #{fn.toVw(6)} #{fn.toVw(8)};
+  }
+
+  .chNum,
+  .badge {
+    width: #{fn.toVw(30)};
+    height: #{fn.toVw(30)};
+    border-radius: #{fn.toVw(8)};
+    font-size: #{fn.toVw(11)};
+  }
+
+  .badge {
+    font-size: #{fn.toVw(15)};
+  }
+
+  .rowName {
+    font-size: #{fn.toVw(14)};
+  }
+
+  .rowMeta {
+    font-size: #{fn.toVw(12)};
+  }
+
+  .live {
+    gap: #{fn.toVw(5)};
+    padding: #{fn.toVw(3)} #{fn.toVw(8)};
+    font-size: #{fn.toVw(11)};
+
+    &::before {
+      width: #{fn.toVw(5)};
+      height: #{fn.toVw(5)};
+    }
+  }
+
+  .empty {
+    font-size: #{fn.toVw(14)};
+  }
+}
+
+.sheetFooter {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: #{fn.toVw(10)} #{fn.toVw(16)} max(#{fn.toVw(10)}, env(safe-area-inset-bottom));
+  border-top: 0.5px solid var(--rule);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// The glass materialises: scale and opacity together, settling without
+// overshoot.
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}

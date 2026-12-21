@@ -1,0 +1,1263 @@
+@use "~/styles/helpers/functions" as fn;
+
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+// Settles without overshoot, like a sheet coming to rest.
+$spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+// Anodised aluminium over a graphite shell.
+$alu-hi: #f5f5f7;
+$alu: #d2d2d7;
+$alu-mid: #a1a1a6;
+$alu-lo: #6e6e73;
+$graphite-1: #3a3a3c;
+$graphite-2: #2c2c2e;
+$graphite-3: #1c1c1e;
+$ink: #1d1d1f;
+$system-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+  sans-serif;
+
+// Registered so it computes to pixels on the set; descendants that are
+// containers themselves (the screen) would otherwise re-resolve the cqi.
+@property --tvb {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 20px;
+}
+
+// Everything is measured in bezel widths, with 1.5 of them around the glass
+// except where the controls go. Keep in step with CABINETS in Tv.tsx; the
+// room in App.module.scss needs each set's height too.
+.tv {
+  --it: calc(var(--tvb) * 1.5);
+  --ir: calc(var(--tvb) * 1.5);
+  --ib: calc(var(--tvb) * 1.5);
+  --il: calc(var(--tvb) * 1.5);
+
+  position: relative;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+
+  // Boxy 80s monitor/receiver: symmetrical sides, dark top strip, brushed
+  // silver chin, and a recessed louvered control pedestal below (6.24cqi).
+  &[data-design="console"] {
+    --tvb: 2.2cqi;
+    --it: calc(var(--tvb) * 3.4);
+    --il: calc(var(--tvb) * 2.2);
+    --ir: calc(var(--tvb) * 2.2);
+    --ib: calc(var(--tvb) * 5.2);
+    aspect-ratio: 100 / 82;
+  }
+
+  // A flat panel: one bezel around a 16:9 screen, with a chin of three for
+  // the name and keys. Bezel 0.8% wide; the set is 100 x 58.55, and the
+  // stand adds 7 below.
+  &[data-design="flat"] {
+    --tvb: 0.8cqi;
+    --it: var(--tvb);
+    --ir: var(--tvb);
+    --il: var(--tvb);
+    --ib: calc(var(--tvb) * 3);
+    aspect-ratio: 100 / 58.55;
+  }
+}
+
+// Brushed warm-silver / pewter metallic shell for the CRT monitor/receiver.
+.cabinet {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--tvb) * 0.18);
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0 1px,
+      rgba(0, 0, 0, 0.025) 1px 2px
+    ),
+    linear-gradient(
+      90deg,
+      #8b867f 0%,
+      #aba69e 18%,
+      #9a958d 48%,
+      #b5b0a8 78%,
+      #87827b 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 calc(var(--tvb) * 0.12) calc(var(--tvb) * 0.3) rgba(0, 0, 0, 0.35),
+    0 calc(var(--tvb) * 0.8) calc(var(--tvb) * 1.8) rgba(0, 0, 0, 0.3),
+    0 calc(var(--tvb) * 1.8) calc(var(--tvb) * 3.6) rgba(0, 0, 0, 0.24);
+
+  // Black glass edge to edge, held in a hairline of aluminium.
+  .tv[data-design="flat"] & {
+    border-radius: calc(var(--tvb) * 0.5);
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(255, 255, 255, 0) 12%
+      ),
+      linear-gradient(180deg, #121214 0%, #08080a 60%, #0d0d0f 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 0 1px rgba(0, 0, 0, 0.6),
+      0 calc(var(--tvb) * 0.8) calc(var(--tvb) * 2) rgba(0, 0, 0, 0.3),
+      0 calc(var(--tvb) * 3) calc(var(--tvb) * 7) rgba(0, 0, 0, 0.25);
+  }
+}
+
+// Stepped matte-black inner frame recessed inside the metallic shell.
+.bezel {
+  position: absolute;
+  top: calc(var(--tvb) * 1.65);
+  bottom: calc(var(--tvb) * 3.15);
+  left: calc(var(--tvb) * 0.55);
+  right: calc(var(--tvb) * 0.55);
+  pointer-events: none;
+  border-radius: calc(var(--tvb) * 0.14);
+  background: linear-gradient(180deg, #1b1b1d 0%, #0e0e10 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 calc(var(--tvb) * 0.12) #080809,
+    0 1px 0 rgba(255, 255, 255, 0.3);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--tvb) * 0.75);
+    border-radius: calc(var(--tvb) * 0.18);
+    background: linear-gradient(180deg, #0b0b0c 0%, #040405 100%);
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+
+// Screen
+
+.screen {
+  position: absolute;
+  top: var(--it);
+  bottom: var(--ib);
+  left: var(--il);
+  right: var(--ir);
+  border-radius: calc(var(--tvb) * 0.2);
+  overflow: hidden;
+  background: var(--color-black);
+
+  .tv[data-design="flat"] & {
+    border-radius: calc(var(--tvb) * 0.15);
+  }
+}
+
+.crt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-black);
+  container-type: inline-size;
+}
+
+.filterDefs {
+  position: absolute;
+}
+
+.beam {
+  position: absolute;
+  inset: 0;
+}
+
+.beamOn {
+  transform-origin: center;
+  animation: crt-power-on 480ms $ease-out forwards;
+}
+
+.beamOff {
+  pointer-events: none;
+  transform-origin: center;
+  animation: crt-power-off 360ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beamOn,
+  .beamOff {
+    animation: none;
+    transition: opacity 150ms ease-out;
+  }
+
+  .beamOn {
+    opacity: 1;
+  }
+
+  .beamOff {
+    opacity: 0;
+  }
+}
+
+.warp {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.07);
+}
+
+.scanlines,
+.vignette,
+.glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scanlines {
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 1px,
+    rgba(0, 0, 0, 0.55) 2px,
+    rgba(0, 0, 0, 0) 3px
+  );
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  box-shadow: inset 0 0 calc(var(--tvb) * 2.1) rgba(0, 0, 0, 0.7);
+}
+
+// A window's reflection on the dark glass. Only a set that's off shows it;
+// once the picture is up it's gone.
+.glass {
+  opacity: 0.5;
+  background:
+    radial-gradient(
+      70% 55% at 22% 14%,
+      rgba(255, 255, 255, 0.16),
+      rgba(255, 255, 255, 0) 70%
+    ),
+    radial-gradient(
+      120% 90% at 20% 0%,
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0) 50%
+    ),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.08) 22%,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(255, 255, 255, 0) 66%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+
+  .tv[data-on] & {
+    opacity: 0;
+  }
+
+  .crt:fullscreen & {
+    display: none;
+  }
+}
+
+.scanlines,
+.vignette,
+.glass {
+  transition: opacity 220ms $ease-out;
+}
+
+// HD, on the flatscreen: no scan lines, no bulge, no falloff at the edges.
+:global(html[data-picture="hd"]) {
+  .scanlines,
+  .vignette {
+    opacity: 0;
+  }
+
+  .warp {
+    transform: none;
+    filter: none !important;
+  }
+
+  // A panel lights up all at once rather than drawing a line.
+  @media (prefers-reduced-motion: no-preference) {
+    .beamOn {
+      animation: panel-on 380ms $ease-out forwards;
+    }
+
+    .beamOff {
+      animation: panel-off 220ms ease-in forwards;
+    }
+  }
+}
+
+@keyframes panel-on {
+  0% {
+    opacity: 0;
+    filter: brightness(0.3);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes panel-off {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+// Player
+
+.player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-black);
+}
+
+.videoContain {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.videoCover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+$osd-green: #7dff9a;
+
+%osd-text {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 700;
+  color: $osd-green;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 6px rgba($osd-green, 0.6),
+    2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.noSignal {
+  @extend %osd-text;
+  position: absolute;
+  padding: 0.2em 0.6em;
+  font-size: clamp(#{fn.toVw(12)}, 3cqi, #{fn.toVw(40)});
+  letter-spacing: 0.12em;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.osd {
+  @extend %osd-text;
+  position: absolute;
+  top: 8%;
+  right: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15em;
+  max-width: 70%;
+  font-size: clamp(#{fn.toVw(11.2)}, 4.2cqi, #{fn.toVw(48)});
+  line-height: 1;
+}
+
+.osdName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.5em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// The level, on frosted glass over the picture.
+.volumeHud {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 2cqi, 20px);
+  padding: clamp(5px, 1.4cqi, 14px) clamp(9px, 2.6cqi, 26px);
+  border-radius: 999px;
+  background: rgba(30, 30, 32, 0.5);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+  color: $alu-hi;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.96);
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms $spring;
+
+  &[data-visible] {
+    opacity: 1;
+    transform: translateX(-50%);
+    transition:
+      opacity 160ms ease-out,
+      transform 260ms $spring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: translateX(-50%);
+    transition: opacity 160ms ease-out;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: rgba(28, 28, 30, 0.95);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.volumeIcon {
+  flex: none;
+  width: clamp(12px, 3.6cqi, 36px);
+  height: auto;
+}
+
+.volumeTrack {
+  position: relative;
+  width: clamp(60px, 22cqi, 240px);
+  height: clamp(3px, 0.9cqi, 9px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.volumeFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: $alu-hi;
+  transform-origin: left center;
+  transition: transform 140ms ease-out;
+}
+
+// Control column: power knob and volume, three keys, nameplate, grille.
+
+%control-focus {
+  &:focus-visible {
+    outline: 2px solid rgba($alu-hi, 0.85);
+    outline-offset: calc(var(--tvb) * 0.15);
+  }
+}
+
+.controls {
+  position: absolute;
+  top: var(--it);
+  bottom: var(--ib);
+  right: calc(var(--tvb) * 1.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--tvb) * 4.1);
+}
+
+.knobRow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--tvb) * 0.4);
+  margin-top: calc(var(--tvb) * 0.3);
+
+  .powerButton {
+    width: calc(var(--tvb) * 2.5);
+  }
+}
+
+// Recessed graphite push-button with a chamfered ring and a soft white
+// power glyph when the set is on.
+.powerButton {
+  @extend %control-focus;
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--tvb) * 2.5);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 62%,
+    #3d3d40 0%,
+    $graphite-2 58%,
+    #1f1f21 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 calc(var(--tvb) * -0.06) calc(var(--tvb) * 0.12) rgba(0, 0, 0, 0.45),
+    0 0 0 calc(var(--tvb) * 0.08) #0b0b0c,
+    0 0 0 calc(var(--tvb) * 0.13) rgba(255, 255, 255, 0.12),
+    0 calc(var(--tvb) * 0.12) calc(var(--tvb) * 0.25) rgba(0, 0, 0, 0.45);
+  color: rgba($alu-hi, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 100ms ease-out,
+    box-shadow 100ms ease-out,
+    color 200ms ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: rgba($alu-hi, 0.7);
+    }
+  }
+
+  &:active {
+    transform: scale(0.94);
+    box-shadow:
+      inset 0 calc(var(--tvb) * 0.08) calc(var(--tvb) * 0.18) rgba(0, 0, 0, 0.65),
+      0 0 0 calc(var(--tvb) * 0.08) #0b0b0c,
+      0 0 0 calc(var(--tvb) * 0.13) rgba(255, 255, 255, 0.08);
+  }
+}
+
+.powerIcon {
+  width: 44%;
+  height: 44%;
+  pointer-events: none;
+  transition:
+    color 220ms ease-out,
+    filter 220ms ease-out;
+
+  .tv[data-on] & {
+    color: $alu-hi;
+    filter: drop-shadow(0 0 calc(var(--tvb) * 0.22) rgba(255, 255, 255, 0.55));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.keys {
+  display: flex;
+  gap: calc(var(--tvb) * 0.2);
+  margin-top: calc(var(--tvb) * 0.9);
+}
+
+.key {
+  @extend %control-focus;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--tvb) * 0.85);
+  height: calc(var(--tvb) * 0.62);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #48484a, $graphite-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 calc(var(--tvb) * 0.06) calc(var(--tvb) * 0.12) rgba(0, 0, 0, 0.4);
+  color: rgba($alu-hi, 0.6);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 100ms ease-out,
+    color 150ms ease-out;
+
+  // The physical key is small; the hit area isn't.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--tvb) * -0.3) calc(var(--tvb) * -0.15);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: $alu-hi;
+    }
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:disabled {
+    cursor: default;
+    color: rgba($alu-hi, 0.2);
+    transform: none;
+  }
+}
+
+// A rocker in aluminium, + above −. It tips toward whichever end is held.
+.rocker {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: calc(var(--tvb) * 0.85);
+  height: calc(var(--tvb) * 2.4);
+  border-radius: 999px;
+  background: linear-gradient(90deg, $alu-mid, $alu-hi 35%, $alu 65%, $alu-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 calc(var(--tvb) * 0.07) #0b0b0c,
+    0 calc(var(--tvb) * 0.1) calc(var(--tvb) * 0.25) rgba(0, 0, 0, 0.45);
+  transform: perspective(calc(var(--tvb) * 8)) rotateX(0deg);
+  transition: transform 260ms $spring;
+
+  &[data-pressed] {
+    transition: transform 80ms ease-out;
+  }
+
+  &[data-pressed="up"] {
+    transform: perspective(calc(var(--tvb) * 8)) rotateX(12deg);
+  }
+
+  &[data-pressed="down"] {
+    transform: perspective(calc(var(--tvb) * 8)) rotateX(-12deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-pressed] {
+      transition: none;
+    }
+  }
+}
+
+.rockerHalf {
+  @extend %control-focus;
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 0.62);
+  font-weight: 400;
+  line-height: 1;
+  // Engraved into the metal.
+  color: rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out;
+
+  // The rocker is narrow; its hit area isn't.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--tvb) * -0.35);
+  }
+
+  & + & {
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.18);
+  }
+
+  .rocker[data-pressed="down"] &:first-child,
+  .rocker[data-pressed="up"] &:last-child {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  &:disabled {
+    cursor: default;
+    color: rgba(0, 0, 0, 0.2);
+  }
+}
+
+.keyIcon {
+  width: 70%;
+  height: 70%;
+  pointer-events: none;
+}
+
+// The name is engraved straight into the shell, beside a pinhole light.
+.plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  width: calc(var(--tvb) * 2.8);
+  height: calc(var(--tvb) * 0.55);
+  margin: calc(var(--tvb) * 0.5) 0 0;
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 0.32);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.3);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+}
+
+.led {
+  flex: none;
+  width: 0.45em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0e0e10;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8);
+  transition:
+    background-color 300ms ease-out,
+    box-shadow 300ms ease-out;
+
+  .tv[data-on] & {
+    background: $alu-hi;
+    box-shadow: 0 0 0.5em rgba(255, 255, 255, 0.55);
+  }
+}
+
+// The sound effects toggle sits behind a micro-perforated grille.
+.speaker {
+  flex: 1;
+  width: 100%;
+  margin-top: calc(var(--tvb) * 0.9);
+  border-radius: calc(var(--tvb) * 0.45);
+  background:
+    radial-gradient(
+        circle,
+        rgba(0, 0, 0, 0.8) 0 36%,
+        transparent 44%
+      )
+      center / calc(var(--tvb) * 0.2) calc(var(--tvb) * 0.2),
+    linear-gradient(180deg, $graphite-2, #232325);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+// Dark anodized header strip along the top edge of the CRT.
+.topStrip {
+  position: absolute;
+  top: calc(var(--tvb) * 0.22);
+  left: calc(var(--tvb) * 0.12);
+  right: calc(var(--tvb) * 0.12);
+  height: calc(var(--tvb) * 1.15);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--tvb) * 0.7);
+  padding: 0 calc(var(--tvb) * 1.1);
+  pointer-events: none;
+  background: linear-gradient(180deg, #241f1e 0%, #141212 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 0.36);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.65);
+
+  span:last-child {
+    font-size: calc(var(--tvb) * 0.26);
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.42);
+  }
+}
+
+// Brushed silver chin at the bottom of the CRT cabinet with the Mikasonic badge.
+.crtChin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--tvb) * 3.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.mikasonic {
+  margin: 0;
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 1.05);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #f4f4f6;
+  text-shadow:
+    0 1px 0 #18181a,
+    0 -1px 0 rgba(0, 0, 0, 0.55),
+    1px 0 0 rgba(0, 0, 0, 0.55),
+    -1px 0 0 rgba(0, 0, 0, 0.55),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+// Recessed dark louvered control pedestal below the chin, resting on a slim
+// brushed-chrome plinth bar.
+.bottomPanel {
+  position: absolute;
+  top: 100%;
+  left: 3.5%;
+  right: 3.5%;
+  height: calc(var(--tvb) * 2.84);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(var(--tvb) * 1.2) calc(var(--tvb) * 0.48);
+  border-radius: 0 0 calc(var(--tvb) * 0.25) calc(var(--tvb) * 0.25);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05) 0 1px,
+      transparent 1px calc(var(--tvb) * 0.24)
+    ),
+    linear-gradient(180deg, #121214 0%, #1d1d20 55%, #111113 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.8),
+    0 calc(var(--tvb) * 0.25) calc(var(--tvb) * 0.6) rgba(0, 0, 0, 0.4);
+
+  // Slim metallic plinth bar grounding the set.
+  &::after {
+    content: "";
+    position: absolute;
+    left: -0.6%;
+    right: -0.6%;
+    bottom: 0;
+    height: calc(var(--tvb) * 0.44);
+    border-radius: 0 0 calc(var(--tvb) * 0.16) calc(var(--tvb) * 0.16);
+    background: linear-gradient(
+      180deg,
+      #e6e4e0 0%,
+      #b6b2aa 55%,
+      #585550 100%
+    );
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+
+  .keys {
+    margin-top: 0;
+    gap: calc(var(--tvb) * 0.35);
+  }
+
+  .key {
+    width: calc(var(--tvb) * 1.75);
+    height: calc(var(--tvb) * 1.35);
+    border-radius: calc(var(--tvb) * 0.16);
+    background: linear-gradient(180deg, #2b2b2e 0%, #1c1c1e 100%);
+    color: rgba($alu-hi, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 1px 2px rgba(0, 0, 0, 0.75);
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  .rocker {
+    flex-direction: row;
+    width: calc(var(--tvb) * 3.4);
+    height: calc(var(--tvb) * 1.35);
+    border-radius: calc(var(--tvb) * 0.18);
+    transform: none;
+  }
+
+  .rockerHalf {
+    font-size: calc(var(--tvb) * 0.85);
+
+    & + .rockerHalf {
+      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .powerButton {
+    width: calc(var(--tvb) * 1.55);
+    height: calc(var(--tvb) * 1.35);
+    aspect-ratio: auto;
+    border-radius: calc(var(--tvb) * 0.18);
+    background: linear-gradient(180deg, #2f2f32 0%, #1b1b1d 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.bottomLeft,
+.bottomCenter,
+.bottomRight {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--tvb) * 0.55);
+}
+
+// Pinned to the middle of the row, whatever the sides measure.
+.bottomCenter {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--tvb) * 0.24);
+  transform: translate(-50%, -50%);
+}
+
+// Related keys share a recessed well and one height. Key corners are the
+// well's radius less its padding, so the curves stay concentric.
+.bottomPanel .well {
+  --key-h: calc(var(--tvb) * 1.15);
+  --key-r: calc(var(--tvb) * 0.16);
+  --well-pad: calc(var(--tvb) * 0.12);
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--tvb) * 0.06);
+  padding: var(--well-pad);
+  border-radius: calc(var(--key-r) + var(--well-pad));
+  background: linear-gradient(180deg, #060607 0%, #0f0f11 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+
+  .key,
+  .rockerHalf,
+  .guideKey,
+  .powerButton {
+    width: calc(var(--tvb) * 1.45);
+    height: var(--key-h);
+    border-radius: var(--key-r);
+    background: linear-gradient(180deg, #2c2c2f 0%, #1d1d1f 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  .volumeKeys {
+    gap: calc(var(--tvb) * 0.06);
+    height: var(--key-h);
+  }
+
+  .guideKey {
+    width: auto;
+    padding: 0 calc(var(--tvb) * 0.6);
+  }
+
+  .powerButton {
+    aspect-ratio: auto;
+  }
+}
+
+.bottomPanel .keyLabel {
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 0.5);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.bottomPanel .bottomCenter.well .key {
+  width: calc(var(--tvb) * 2.1);
+}
+
+// The rocker's two halves, split into a pair of separate keys.
+.bottomPanel .volumeKeys {
+  gap: calc(var(--tvb) * 0.55);
+  width: auto;
+  background: none;
+  box-shadow: none;
+  transform: none;
+
+  &[data-pressed] {
+    transform: none;
+  }
+
+  .rockerHalf {
+    flex: none;
+    width: calc(var(--tvb) * 1.75);
+    height: 100%;
+    border-radius: calc(var(--tvb) * 0.16);
+    background: linear-gradient(180deg, #2b2b2e 0%, #1c1c1e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 1px 2px rgba(0, 0, 0, 0.75);
+    color: rgba($alu-hi, 0.72);
+    text-shadow: none;
+    transition: transform 100ms ease-out;
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    & + .rockerHalf {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.75);
+    }
+
+    &:disabled {
+      color: rgba($alu-hi, 0.25);
+      cursor: default;
+    }
+  }
+}
+
+.guideKey {
+  @extend %control-focus;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--tvb) * 0.4);
+  height: calc(var(--tvb) * 1.35);
+  padding: 0 calc(var(--tvb) * 0.65);
+  border: 0;
+  border-radius: calc(var(--tvb) * 0.16);
+  background: linear-gradient(180deg, #2b2b2e 0%, #1c1c1e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.75);
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 0.55);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba($alu-hi, 0.85);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 100ms ease-out,
+    color 150ms ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: $alu-hi;
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.guideKbd {
+  padding: calc(var(--tvb) * 0.08) calc(var(--tvb) * 0.25);
+  border-radius: calc(var(--tvb) * 0.1);
+  background: rgba(255, 255, 255, 0.1);
+  font-family: $system-font;
+  font-size: calc(var(--tvb) * 0.42);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba($alu-hi, 0.65);
+}
+
+// The flatscreen's chin: the name and standby light in the middle, keys
+// printed flush on the glass to the right. They stay dim until wanted.
+.chin {
+  position: absolute;
+  left: var(--il);
+  right: var(--ir);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ib);
+
+  .plate {
+    width: auto;
+    height: auto;
+    margin: 0;
+    font-size: calc(var(--tvb) * 0.75);
+    letter-spacing: 0.32em;
+    color: rgba(255, 255, 255, 0.32);
+  }
+
+  // Standby is red; on, the light goes out so it doesn't sit under the
+  // picture.
+  .led {
+    width: 0.5em;
+    background: #ff453a;
+    box-shadow: 0 0 0.5em rgba(255, 69, 58, 0.7);
+  }
+}
+
+.tv[data-on] .chin .led {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.chinKeys {
+  position: absolute;
+  top: 0;
+  right: var(--tvb);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--tvb) * 0.8);
+
+  .keys {
+    gap: calc(var(--tvb) * 0.4);
+    margin: 0;
+  }
+
+  .key,
+  .powerButton,
+  .rocker {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .key {
+    width: calc(var(--tvb) * 2);
+    height: calc(var(--tvb) * 1.8);
+    color: rgba($alu-hi, 0.3);
+
+    &::before {
+      inset: calc(var(--tvb) * -0.6) calc(var(--tvb) * -0.2);
+    }
+
+    &:disabled {
+      color: rgba($alu-hi, 0.12);
+    }
+  }
+
+  .rocker {
+    flex-direction: row;
+    width: calc(var(--tvb) * 4);
+    height: calc(var(--tvb) * 1.8);
+    transform: none;
+  }
+
+  .rockerHalf {
+    font-size: calc(var(--tvb) * 1.3);
+    color: rgba($alu-hi, 0.3);
+    text-shadow: none;
+
+    &::before {
+      inset: calc(var(--tvb) * -0.6) 0;
+    }
+
+    & + .rockerHalf {
+      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        color: $alu-hi;
+      }
+    }
+
+    &:disabled {
+      color: rgba($alu-hi, 0.12);
+    }
+  }
+
+  .rocker[data-pressed="down"] .rockerHalf:first-child,
+  .rocker[data-pressed="up"] .rockerHalf:last-child {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .powerButton {
+    width: calc(var(--tvb) * 2);
+    color: rgba($alu-hi, 0.3);
+  }
+
+  .powerIcon {
+    width: 70%;
+    height: 70%;
+  }
+}
+
+// A pedestal: a slim aluminium neck into a low, wide plate. Sized in cqi
+// of the stage, i.e. the set's width.
+.stand {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 34%;
+  height: 7cqi;
+  pointer-events: none;
+  transform: translateX(-50%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0.9cqi;
+    left: 50%;
+    width: 9%;
+    transform: translateX(-50%);
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 40%),
+      linear-gradient(90deg, $alu-lo, $alu-hi 40%, $alu 60%, $alu-mid);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1.1cqi;
+    border-radius: 0.3cqi 0.3cqi 0.55cqi 0.55cqi;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0 1px, transparent 1px),
+      linear-gradient(90deg, $alu-mid, $alu-hi 30%, $alu 70%, $alu-lo);
+    box-shadow: 0 0.2cqi 0.4cqi rgba(0, 0, 0, 0.35);
+  }
+}
+
+@keyframes crt-power-on {
+  0% {
+    transform: scale(0.015, 0.008);
+    opacity: 0;
+    filter: brightness(3.5);
+  }
+  18% {
+    transform: scale(1, 0.012);
+    opacity: 1;
+    filter: brightness(3.2);
+  }
+  52% {
+    transform: scale(1, 1.04);
+    opacity: 1;
+    filter: brightness(1.7);
+  }
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes crt-power-off {
+  0% {
+    transform: scale(1, 1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  42% {
+    transform: scale(1.04, 0.012);
+    opacity: 1;
+    filter: brightness(2.8);
+  }
+  78% {
+    transform: scale(0.02, 0.012);
+    opacity: 1;
+    filter: brightness(3.2);
+  }
+  100% {
+    transform: scale(0.005, 0.005);
+    opacity: 0;
+    filter: brightness(1);
+  }
+}

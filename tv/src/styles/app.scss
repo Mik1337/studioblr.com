@@ -1,0 +1,11 @@
+// Base
+@use "./base/reset";
+@use "./base/global";
+@use "./base/fonts";
+@use "./base/library";
+@use "./base/layouts";
+
+// Global
+@use "root";
+@use "typography";
+@use "utils";

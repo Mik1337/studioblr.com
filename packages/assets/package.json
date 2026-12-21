@@ -5,9 +5,19 @@
   "private": true,
   "exports": {
     "./astro": "./astro.js",
+    "./vite": "./vite.js",
     "./favicon/*": "./favicon/*"
   },
   "peerDependencies": {
-    "astro": ">=5"
+    "astro": ">=5",
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
   }
 }

@@ -1,0 +1,96 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { previews } from "@/components/previews";
+import registry from "../../registry.json";
+
+const registryUrl = new URL("/r/{name}.json", Astro.site).href.replace("%7Bname%7D", "{name}");
+const setupCommand = `pnpm dlx shadcn@latest registry add @${registry.name}=${registryUrl}`;
+---
+
+<Layout>
+  <header class="border-b">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+      <a href="/" class="font-heading text-sm font-semibold tracking-tight">Studio BLR / UI</a>
+      <nav class="flex items-center gap-1 text-sm">
+        <a href="#components" class="rounded-md px-3 py-2 hover:bg-accent">Components</a>
+        <a href="/r/registry.json" class="rounded-md px-3 py-2 hover:bg-accent">registry.json</a>
+        <button
+          type="button"
+          data-theme-toggle
+          class="rounded-md px-3 py-2 hover:bg-accent"
+          aria-label="Toggle dark mode"
+        >
+          Theme
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-6">
+    <section class="py-20 sm:py-28">
+      <p class="mb-4 text-sm font-medium text-secondary">shadcn registry</p>
+      <h1 class="max-w-3xl font-heading text-4xl font-semibold tracking-tight sm:text-6xl">
+        Studio BLR components, ready to copy into your app.
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg text-muted-foreground">
+        React and Tailwind components in the Studio BLR style. Add the registry once, then install
+        components with the shadcn CLI. You own the code that lands in your project.
+      </p>
+      <div class="mt-10 flex flex-col gap-2">
+        <span class="text-sm font-medium">Add the registry to a shadcn project</span>
+        <pre
+          class="flex items-center justify-between gap-4 overflow-x-auto rounded-lg border bg-muted px-4 py-3 text-sm"><code>{setupCommand}</code><button type="button" data-copy={setupCommand} class="shrink-0 text-xs text-muted-foreground hover:text-foreground">Copy</button></pre>
+      </div>
+    </section>
+
+    <section id="components" class="flex flex-col gap-16 pb-24">
+      {
+        registry.items.map((item) => {
+          const Preview = previews[item.name];
+          const addCommand = `pnpm dlx shadcn@latest add @${registry.name}/${item.name}`;
+          return (
+            <article id={item.name} class="scroll-mt-8">
+              <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 class="font-heading text-xl font-semibold tracking-tight">{item.title}</h2>
+                  <p class="mt-1 text-sm text-muted-foreground">{item.description}</p>
+                </div>
+                <a
+                  href={`/r/${item.name}.json`}
+                  class="text-xs text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  {item.name}.json
+                </a>
+              </div>
+              <div class="flex min-h-48 items-center justify-center rounded-t-xl border p-8 sm:p-12">
+                {Preview ? <Preview /> : <p class="text-sm text-muted-foreground">No preview yet.</p>}
+              </div>
+              <pre class="flex items-center justify-between gap-4 overflow-x-auto rounded-b-xl border border-t-0 bg-muted px-4 py-3 text-sm"><code>{addCommand}</code><button type="button" data-copy={addCommand} class="shrink-0 text-xs text-muted-foreground hover:text-foreground">Copy</button></pre>
+            </article>
+          );
+        })
+      }
+    </section>
+  </main>
+
+  <footer class="border-t">
+    <div class="mx-auto max-w-5xl px-6 py-8 text-sm text-muted-foreground">
+      <a href="https://studioblr.com" class="hover:text-foreground">studioblr.com</a>
+    </div>
+  </footer>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 1500);
+    });
+  });
+
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    localStorage.theme = dark ? "dark" : "light";
+  });
+</script>

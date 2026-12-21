@@ -1,0 +1,460 @@
+@use "~/styles/helpers/functions" as fn;
+
+$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+// Lamps come on at once and fade a little as the filament cools.
+$light-on: 160ms $ease-out;
+$light-off: 420ms $ease-out;
+$brass: linear-gradient(90deg, #6b5427, #d9b871 45%, #8a6d34);
+
+// The room is one teal. The lamp only changes its saturation and
+// lightness, never the hue.
+:global(:root) {
+  --room-h: 182;
+}
+
+:global(html),
+:global(body) {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: hsl(var(--room-h) 12% 5%);
+}
+
+:global(html[data-room="light"]),
+:global(html[data-room="light"] body) {
+  color-scheme: light;
+  background: hsl(var(--room-h) 36% 13%);
+}
+
+:global(html[data-room="dark"]) {
+  color-scheme: dark;
+}
+
+.app {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+// Each set's measurements, as fractions of its width (see Tv.module.scss
+// and ClassicTv.module.scss):
+// --base     top of the set's box down to where it meets the floor
+// --visible  how much of that is the set (the classic photo has empty space)
+// --skirt    how far above the floor the wall ends behind it
+// --max      the widest it may get
+// --sh-*     its contact shadow: left and width in %, height and lift in cqi
+.scene {
+  --base: 0.8824;
+  --visible: 0.8824;
+  --skirt: 0.1168;
+  --max: 72cqw;
+  --sh-left: 4%;
+  --sh-width: 94%;
+  --sh-height: 3.4;
+  --sh-lift: 1.6;
+
+  // The TV is the subject, so it takes as much of the room as fits.
+  --tv: min(var(--max), 96cqh / var(--visible));
+  // Where the feet touch the floor.
+  --ground: 99.5cqh;
+  // The remote's stub on phones, which must stay clear of the feet.
+  // Tall enough to show the keys and the LCD's title bar.
+  --peek-h: calc(#{fn.toVw(86)} + env(safe-area-inset-bottom));
+
+  // Portrait phones: lift the set so the stub sits below its feet.
+  @media (max-width: 820px) and (orientation: portrait) {
+    --max: 90cqw;
+    --ground: calc(100cqh - var(--peek-h) - #{fn.toVw(12)});
+  }
+
+  // 4:3 and 3:2 landscape (tablets): a narrower set, so the chart still
+  // shows beside it and the remote has floor to rest on.
+  @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+    --max: 62cqw;
+  }
+
+  // Large portrait tablets keep the desk remote but have the height for a
+  // wider set.
+  @media (orientation: portrait) and (min-width: 821px) {
+    --max: 86cqw;
+  }
+  --horizon: calc(var(--ground) - var(--tv) * var(--skirt));
+  // Middle of the picture tube, for light cast from the screen.
+  --screen-y: calc(var(--ground) - var(--tv) * var(--base) + var(--tv) * 0.34);
+
+  // The pendant over the left wall. Its light reaches about --lamp-h.
+  --lamp-h: min(66cqh, #{fn.toVw(576)});
+  --lamp-w: min(#{fn.toVw(128)}, 14cqw);
+  --lamp-left: max(#{fn.toVw(12)}, 1.5cqw);
+  --lamp-x: calc(var(--lamp-left) + var(--lamp-w) / 2);
+  // How far down the cord hangs before the shade. Phones drop it below the
+  // wall clock so the cord doesn't run across the chart.
+  --shade-top: 14cqh;
+  // A wide, shallow dome; the room's light comes from its rim.
+  --shade-h: calc(var(--lamp-w) * 0.4);
+  --shade-y: calc(var(--shade-top) + #{fn.toVw(12)} + var(--shade-h));
+
+  // Portrait: the chart moves right, so the pendant hangs beside it on the
+  // left wall and its cord never crosses the chart.
+  @media (orientation: portrait) {
+    --lamp-w: min(#{fn.toVw(160)}, 22cqw);
+    --shade-top: 6cqh;
+  }
+
+  --shadow-color: rgba(0, 0, 0, 0.7);
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  container-type: size;
+
+  :global(html[data-room="light"]) & {
+    --shadow-color: hsl(var(--room-h) 30% 8% / 0.45);
+  }
+
+  // 16:9 and wide: kept narrower on desktop so the lamp and the remote
+  // still have wall and floor beside it.
+  :global(html[data-tv-set="flat"]) & {
+    --base: 0.6555;
+    --visible: 0.6555;
+    --skirt: 0.1;
+    --max: 72cqw;
+    --sh-left: 30%;
+    --sh-width: 40%;
+    --sh-height: 2.2;
+    --sh-lift: 1.1;
+
+    @media (max-width: 820px) and (orientation: portrait) {
+      --max: 94cqw;
+    }
+  }
+
+  :global(html[data-tv-set="classic"]) & {
+    --base: 0.785;
+    --visible: 0.575;
+    --skirt: 0.085;
+    --max: 118cqw;
+    --sh-left: 20%;
+    --sh-width: 64%;
+    --sh-height: 6;
+    --sh-lift: 2;
+  }
+}
+
+.wall,
+.floor,
+.lit,
+.spill,
+.glow,
+.grain {
+  position: absolute;
+  pointer-events: none;
+}
+
+// The lights are off; only the screen lights the room. The same green as
+// with the lamp on, just greyed and dimmed.
+.wall {
+  inset: 0;
+  bottom: auto;
+  height: var(--horizon);
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--room-h) 10% 7%),
+    hsl(var(--room-h) 9% 9%)
+  );
+}
+
+.floor {
+  inset: 0;
+  top: var(--horizon);
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--room-h) 12% 6%),
+    hsl(var(--room-h) 12% 4%)
+  );
+}
+
+// The same room with the lamp on: green walls over a deeper green floor, a
+// pool of light around the shade, falling off toward the far wall.
+.lit {
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      calc(var(--lamp-h) * 0.95) calc(var(--lamp-h) * 0.8) at var(--lamp-x)
+        var(--shade-y),
+      rgba(255, 238, 205, 0.95),
+      rgba(255, 226, 180, 0.35) 45%,
+      rgba(255, 226, 180, 0) 75%
+    ),
+    radial-gradient(
+      calc(var(--lamp-h) * 0.7) calc(var(--lamp-h) * 0.08) at var(--lamp-x)
+        calc(var(--ground) + 1cqh),
+      rgba(255, 205, 140, 0.4),
+      rgba(255, 205, 140, 0)
+    ),
+    linear-gradient(
+      to right,
+      hsl(var(--room-h) 30% 10% / 0) 35%,
+      hsl(var(--room-h) 30% 10% / 0.22)
+    ),
+    linear-gradient(
+      to bottom,
+      hsl(var(--room-h) 34% 30%) 0,
+      hsl(var(--room-h) 32% 38%) var(--horizon),
+      hsl(var(--room-h) 36% 16%) var(--horizon),
+      hsl(var(--room-h) 36% 19%) calc(var(--horizon) + 1.5cqh),
+      hsl(var(--room-h) 36% 13%) 100%
+    );
+  transition: opacity $light-off;
+
+  :global(html[data-room="light"]) & {
+    opacity: 1;
+    transition: opacity $light-on;
+  }
+}
+
+// Spill from the tube onto the wall behind and the floor in front. With
+// the lamp on it's mostly washed out.
+.spill {
+  inset: 0;
+  transition: opacity $light-off;
+
+  :global(html[data-room="light"]) & {
+    opacity: 0.35;
+    transition: opacity $light-on;
+  }
+}
+
+.glow {
+  inset: 0;
+  background:
+    radial-gradient(
+      calc(var(--tv) * 0.95) calc(var(--tv) * 0.6) at 50% var(--screen-y),
+      rgba(150, 175, 230, 0.2),
+      rgba(150, 175, 230, 0.06) 55%,
+      transparent 80%
+    ),
+    radial-gradient(
+      calc(var(--tv) * 0.7) calc(var(--tv) * 0.09) at 50%
+        calc(var(--ground) + 2cqh),
+      rgba(150, 175, 230, 0.12),
+      transparent
+    );
+  mix-blend-mode: screen;
+  animation: flicker 5.2s steps(1, end) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+// Grain keeps the gradients from banding.
+.grain {
+  inset: 0;
+  background-image: $grain;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+
+// Picture changes nudge the spill, as cuts do in a dark room.
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  41% {
+    opacity: 0.96;
+  }
+  63% {
+    opacity: 0.84;
+  }
+  80% {
+    opacity: 0.94;
+  }
+}
+
+// A small chart hung high on the wall, tucked behind the set's corner.
+// In the dark it's lit only by the screen.
+.map {
+  position: absolute;
+  z-index: 1;
+  top: 3cqh;
+  right: 3cqw;
+  width: clamp(#{fn.toVw(208)}, 26cqw, #{fn.toVw(448)});
+  container-type: inline-size;
+  z-index: 0;
+  filter: brightness(0.45) saturate(0.7);
+  transition: filter $light-off;
+
+  :global(html[data-room="light"]) & {
+    filter: none;
+    transition: filter $light-on;
+  }
+
+  // Tall rooms (phones, portrait tablets) have wall above the set; hang it
+  // there, to the right of the lamp.
+  @container (aspect-ratio < 1) {
+    right: 4cqw;
+    width: min(70cqw, #{fn.toVw(448)});
+  }
+}
+
+// A pendant on a cord from the ceiling, over the left wall. The whole lamp
+// is the switch. It spans the ceiling to the dome's rim so it sways from the
+// top; --hang is where the dome begins.
+.lamp {
+  --hang: calc(var(--shade-top) + #{fn.toVw(12)});
+
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: var(--lamp-left);
+  width: var(--lamp-w);
+  height: calc(var(--hang) + var(--shade-h));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  span {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 226, 180, 0.8);
+    outline-offset: #{fn.toVw(8)};
+    border-radius: #{fn.toVw(8)};
+  }
+}
+
+.lampRig {
+  inset: 0;
+  transform-origin: 50% 0;
+}
+
+// Unlit, the cord, brass and enamel sit in shadow.
+.lampCord,
+.lampCap {
+  filter: brightness(0.32) saturate(0.7);
+  transition: filter $light-off;
+
+  :global(html[data-room="light"]) & {
+    filter: none;
+    transition: filter $light-on;
+  }
+}
+
+.lampCord {
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: calc(var(--hang) + 2px);
+  background: #2e2e31;
+}
+
+.lampCap {
+  top: calc(var(--shade-top) - #{fn.toVw(2)});
+  left: calc(50% - #{fn.toVw(7.2)});
+  width: #{fn.toVw(14.4)};
+  height: #{fn.toVw(14.4)};
+  border-radius: 40% 40% 20% 20%;
+  background: $brass;
+}
+
+// A spun enamel dome: opaque outside, a soft highlight where the room's
+// light catches it.
+.lampShade {
+  top: var(--hang);
+  left: 4%;
+  right: 4%;
+  height: var(--shade-h);
+  border-radius: 50% 50% 3% 3% / 100% 100% 6% 6%;
+  background:
+    radial-gradient(42% 60% at 32% 22%, rgba(255, 255, 255, 0.28), transparent 70%),
+    linear-gradient(180deg, #2f4a46, #172625 85%, #0f1918);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  filter: brightness(0.4) saturate(0.7);
+  transition: filter $light-off;
+
+  :global(html[data-room="light"]) & {
+    filter: none;
+    transition: filter $light-on;
+  }
+}
+
+// The white reflector, seen edge on: it's what burns when the bulb is on.
+.lampRim {
+  top: calc(var(--hang) + var(--shade-h) - #{fn.toVw(4)});
+  left: 6%;
+  right: 6%;
+  height: #{fn.toVw(8)};
+  border-radius: 50%;
+  background: #d9d4c8;
+  filter: brightness(0.3);
+  transition:
+    filter $light-off,
+    box-shadow $light-off;
+
+  :global(html[data-room="light"]) & {
+    background: #fff8e8;
+    filter: none;
+    box-shadow: 0 #{fn.toVw(2)} #{fn.toVw(14)} #{fn.toVw(4)} rgba(255, 226, 170, 0.85);
+    transition:
+      filter $light-on,
+      box-shadow $light-on;
+  }
+}
+
+// All the light goes down, in a tight cone brightest right under the dome.
+.lampCone {
+  top: calc(var(--hang) + var(--shade-h));
+  left: -70%;
+  right: -70%;
+  height: 52cqh;
+  background:
+    radial-gradient(28% 55% at 50% 0%, rgba(255, 240, 210, 0.55), transparent 80%),
+    radial-gradient(48% 100% at 50% 0%, rgba(255, 226, 170, 0.22), transparent 85%);
+  opacity: 0;
+  transition: opacity $light-off;
+
+  :global(html[data-room="light"]) & {
+    opacity: 1;
+    transition: opacity $light-on;
+  }
+}
+
+.stage {
+  position: absolute;
+  top: calc(var(--ground) - var(--tv) * var(--base));
+  left: calc(50cqw - var(--tv) / 2);
+  width: var(--tv);
+  // The set sizes itself in cqi of this box.
+  container-type: inline-size;
+  // Above the pendant and its light, so the set is never washed out.
+  z-index: 2;
+}
+
+// Contact shadow under the feet. Sized in cqi of the stage, i.e. the
+// set's width.
+.shadow {
+  position: absolute;
+  top: calc((var(--base) * 100 - var(--sh-lift)) * 1cqi);
+  left: var(--sh-left);
+  width: var(--sh-width);
+  height: calc(var(--sh-height) * 1cqi);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--shadow-color), transparent);
+  filter: blur(4px);
+  transform: translateX(2%);
+}

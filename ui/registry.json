@@ -1,0 +1,110 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "studioblr",
+  "homepage": "https://ui.studioblr.com",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Studio BLR Theme",
+      "description": "Studio BLR colour tokens for light and dark mode.",
+      "cssVars": {
+        "light": {
+          "radius": "0.625rem",
+          "background": "#ffffff",
+          "foreground": "#151517",
+          "card": "#ffffff",
+          "card-foreground": "#151517",
+          "popover": "#ffffff",
+          "popover-foreground": "#151517",
+          "primary": "#2e7093",
+          "primary-foreground": "#ffffff",
+          "secondary": "#6d9669",
+          "secondary-foreground": "#ffffff",
+          "muted": "#f4f4f5",
+          "muted-foreground": "#676767",
+          "accent": "#eaf2f6",
+          "accent-foreground": "#151517",
+          "destructive": "#c2410c",
+          "border": "#e4e4e7",
+          "input": "#e4e4e7",
+          "ring": "#2e7093"
+        },
+        "dark": {
+          "background": "#151517",
+          "foreground": "#fafafa",
+          "card": "#1c1c1f",
+          "card-foreground": "#fafafa",
+          "popover": "#1c1c1f",
+          "popover-foreground": "#fafafa",
+          "primary": "#5ea3c7",
+          "primary-foreground": "#0b1d27",
+          "secondary": "#8fb68b",
+          "secondary-foreground": "#102010",
+          "muted": "#27272a",
+          "muted-foreground": "#a1a1aa",
+          "accent": "#1f2f38",
+          "accent-foreground": "#fafafa",
+          "destructive": "#f97316",
+          "border": "#2e2e33",
+          "input": "#2e2e33",
+          "ring": "#5ea3c7"
+        }
+      }
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button with primary, secondary, outline, ghost, destructive and link variants.",
+      "dependencies": ["class-variance-authority", "radix-ui"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/registry/studioblr/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small pill for statuses, tags and counts.",
+      "dependencies": ["class-variance-authority", "radix-ui"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/registry/studioblr/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A container with header, content and footer slots.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/registry/studioblr/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A text input field.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/registry/studioblr/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

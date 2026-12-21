@@ -1,0 +1,25 @@
+@use "./helpers/variables";
+@use "./helpers/mixins" as mx;
+@use "sass:meta";
+
+:root {
+  --vw: 1440;
+  --multiplier: 100vw;
+
+  // Below the 1440 design width (tablets, small laptops) sizes hold at
+  // their design px instead of shrinking with the viewport.
+  @include mx.desktop {
+    --multiplier: max(100vw, 1440px);
+  }
+
+  @include mx.mobile {
+    --vw: 375;
+    // Phones scale with the viewport; small tablets in portrait shouldn't
+    // blow the 375 design up to double size.
+    --multiplier: min(100vw, 480px);
+  }
+
+  @each $name, $value in meta.module-variables("variables") {
+    --#{$name}: #{$value};
+  }
+}

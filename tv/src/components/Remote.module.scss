@@ -1,0 +1,663 @@
+@use "~/styles/helpers/functions" as fn;
+
+// A Siri Remote by way of 2006: brushed aluminium, a glossy black
+// clickpad, domed keys sunk into the metal, and a little LCD.
+
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$spring: cubic-bezier(0.32, 0.72, 0, 1);
+$glyph: rgba(245, 245, 247, 0.82);
+$system-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+  sans-serif;
+
+%focus {
+  &:focus-visible {
+    outline: 2px solid rgba(0, 122, 255, 0.7);
+    outline-offset: 3px;
+  }
+}
+
+// Black plastic, domed, sitting in a machined hole in the aluminium.
+%dome {
+  @extend %focus;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(
+    circle at 50% 28%,
+    #4a4a4e 0%,
+    #242427 55%,
+    #131315 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.6),
+    0 0 0 1.5px rgba(0, 0, 0, 0.55),
+    0 0 0 2.5px rgba(255, 255, 255, 0.55),
+    0 2px 3px rgba(0, 0, 0, 0.3);
+  color: $glyph;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 100ms ease-out,
+    box-shadow 100ms ease-out,
+    color 150ms ease-out;
+
+  // Gloss on the crown of the dome.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 7% 20% 55%;
+    border-radius: 50%;
+    background: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  &:active {
+    transform: translateY(1px) scale(0.97);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.6),
+      0 0 0 1.5px rgba(0, 0, 0, 0.6),
+      0 0 0 2.5px rgba(255, 255, 255, 0.45);
+  }
+
+  svg {
+    position: relative;
+    z-index: 1;
+    width: #{fn.toVw(16.8)};
+    height: #{fn.toVw(16.8)};
+    pointer-events: none;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: #{fn.toVw(14.4)};
+  width: min(#{fn.toVw(216)}, 100%);
+  margin: #{fn.toVw(4)} auto #{fn.toVw(8)};
+  padding: #{fn.toVw(14.4)} #{fn.toVw(16)} #{fn.toVw(17.6)};
+  border-radius: #{fn.toVw(35.2)} #{fn.toVw(35.2)} #{fn.toVw(28.8)} #{fn.toVw(28.8)} / #{fn.toVw(32)} #{fn.toVw(32)} #{fn.toVw(25.6)} #{fn.toVw(25.6)};
+  background:
+    // Brushed lengthwise.
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0 1px,
+      rgba(0, 0, 0, 0.03) 1px 2px,
+      transparent 2px 3px
+    ),
+    // A rounded extrusion: darker at the sides, bright along two ridges.
+    linear-gradient(
+      90deg,
+      #a3a3a8 0%,
+      #d9d9de 8%,
+      #efeff2 22%,
+      #d2d2d7 50%,
+      #ebebee 78%,
+      #cdcdd2 92%,
+      #98989d 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.18),
+    inset 2px 0 2px rgba(255, 255, 255, 0.35),
+    inset -2px 0 2px rgba(0, 0, 0, 0.12),
+    0 1px 1px rgba(40, 20, 10, 0.25),
+    0 6px 10px -4px rgba(40, 20, 10, 0.35),
+    0 18px 28px -12px rgba(40, 20, 10, 0.4);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 #{fn.toVw(2.4)};
+}
+
+.topKeys {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(7.2)};
+}
+
+// A small pill with "HD" printed on it; lit white when the panel is on.
+.hd {
+  @extend %dome;
+  height: #{fn.toVw(27.2)};
+  padding: 0 #{fn.toVw(8.8)};
+  border-radius: 999px;
+  color: rgba(245, 245, 247, 0.45);
+  font: 800 #{fn.toVw(10)} / 1 $system-font;
+  letter-spacing: 0.08em;
+
+  &[data-on] {
+    color: #fff;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  }
+}
+
+// Smoked infrared window.
+.ir {
+  position: relative;
+  width: #{fn.toVw(38.4)};
+  height: #{fn.toVw(8)};
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(#2c1a1f, #0d090b);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.irGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(255, 70, 50, 0.95), rgba(255, 70, 50, 0));
+  opacity: 0;
+}
+
+.power {
+  @extend %dome;
+  width: #{fn.toVw(27.2)};
+  height: #{fn.toVw(27.2)};
+  border-radius: 50%;
+  color: rgba(245, 245, 247, 0.45);
+
+  svg {
+    width: #{fn.toVw(12.8)};
+    height: #{fn.toVw(12.8)};
+  }
+
+  &[data-on] {
+    color: $glyph;
+  }
+}
+
+$lcd-ink: #1e2a17;
+$lcd-back: #b9c7a4;
+$row-height: #{fn.toVw(20.8)};
+
+// Reflective LCD, segments throwing a faint shadow on the backplane. It
+// is the tuner: a title bar, five rows, and what's playing.
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: #{fn.toVw(8)};
+  background: linear-gradient(180deg, #9dac8a, $lcd-back 55%, #a9b895);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  color: $lcd-ink;
+  font: 600 #{fn.toVw(11.52)} / 1 ui-monospace, "SF Mono", Menlo, monospace;
+  text-shadow: 1px 1px 0 rgba(30, 42, 23, 0.16);
+
+  // Unlit, only the ghost of the segments shows.
+  &:not([data-on]) {
+    color: rgba(30, 42, 23, 0.45);
+    text-shadow: none;
+  }
+
+  // Glare on the cover glass.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(255, 255, 255, 0) 40%
+    );
+    pointer-events: none;
+  }
+}
+
+.screenBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: #{fn.toVw(8)};
+  min-width: 0;
+  margin: 0;
+  padding: #{fn.toVw(5.6)} #{fn.toVw(8.8)};
+  font-weight: 700;
+
+  &:first-child {
+    border-bottom: 1px solid rgba(30, 42, 23, 0.3);
+  }
+
+  &:last-child {
+    border-top: 1px solid rgba(30, 42, 23, 0.3);
+    font-weight: 600;
+  }
+}
+
+.screenTitle {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.screenChannel {
+  flex: none;
+}
+
+.list {
+  position: relative;
+  height: calc(#{$row-height} * 5 + #{fn.toVw(4.8)});
+  padding: #{fn.toVw(2.4)} #{fn.toVw(11.2)} #{fn.toVw(2.4)} #{fn.toVw(3.2)};
+  outline: none;
+  touch-action: none;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.7);
+  }
+}
+
+// The highlighted row is inverted, as on a monochrome iPod.
+.row {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(5.6)};
+  height: $row-height;
+  padding: 0 #{fn.toVw(5.6)};
+  border-radius: #{fn.toVw(3.2)};
+  cursor: pointer;
+
+  &[aria-selected="true"] {
+    background: $lcd-ink;
+    color: $lcd-back;
+    text-shadow: none;
+  }
+}
+
+.rowLead {
+  flex: none;
+  font-size: #{fn.toVw(12.8)};
+}
+
+.rowLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowPlaying {
+  flex: none;
+  font-size: #{fn.toVw(8.8)};
+}
+
+.rowMeta {
+  flex: none;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.rowMore {
+  flex: none;
+  width: #{fn.toVw(12)};
+  height: #{fn.toVw(12)};
+  margin-right: #{fn.toVw(-2.4)};
+}
+
+.status {
+  margin: 0;
+  padding: #{fn.toVw(8)} #{fn.toVw(6.4)};
+}
+
+.scrollbar {
+  position: absolute;
+  top: #{fn.toVw(4.8)};
+  right: #{fn.toVw(4)};
+  bottom: #{fn.toVw(4.8)};
+  width: #{fn.toVw(4.8)};
+  border: 1px solid rgba(30, 42, 23, 0.5);
+  border-radius: 999px;
+}
+
+.thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 999px;
+  background: $lcd-ink;
+}
+
+// Glossy black click wheel. Circle it to scroll; it tips toward whichever
+// edge is pressed.
+.pad {
+  position: relative;
+  flex: none;
+  width: #{fn.toVw(140.8)};
+  touch-action: none;
+  cursor: grab;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 32%,
+    #38383c 0%,
+    #1c1c1f 60%,
+    #0e0e10 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.6),
+    0 0 0 2px rgba(0, 0, 0, 0.5),
+    0 0 0 3.5px rgba(255, 255, 255, 0.6),
+    0 3px 6px rgba(0, 0, 0, 0.3);
+  transform: perspective(#{fn.toVw(480)}) rotateX(0deg) rotateY(0deg);
+  transition: transform 240ms $spring;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 3%;
+    border-radius: 50%;
+    background: radial-gradient(
+      120% 60% at 50% 0%,
+      rgba(255, 255, 255, 0.16),
+      rgba(255, 255, 255, 0) 60%
+    );
+    pointer-events: none;
+  }
+
+  &[data-pressed] {
+    transition: transform 70ms ease-out;
+  }
+
+  &[data-pressed="up"] {
+    transform: perspective(#{fn.toVw(480)}) rotateX(7deg);
+  }
+
+  &[data-pressed="down"] {
+    transform: perspective(#{fn.toVw(480)}) rotateX(-7deg);
+  }
+
+  &[data-pressed="left"] {
+    transform: perspective(#{fn.toVw(480)}) rotateY(-7deg);
+  }
+
+  &[data-pressed="right"] {
+    transform: perspective(#{fn.toVw(480)}) rotateY(7deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-pressed] {
+      transition: none;
+    }
+  }
+}
+
+.dir {
+  @extend %focus;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  height: 34%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(245, 245, 247, 0.5);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease-out;
+
+  &[data-dir="up"] {
+    top: 0;
+    left: 33%;
+  }
+
+  &[data-dir="down"] {
+    bottom: 0;
+    left: 33%;
+  }
+
+  &[data-dir="left"] {
+    top: 33%;
+    left: 0;
+  }
+
+  &[data-dir="right"] {
+    top: 33%;
+    right: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: $glyph;
+    }
+  }
+
+  &:active {
+    color: #fff;
+  }
+
+  svg {
+    width: #{fn.toVw(13.6)};
+    height: #{fn.toVw(13.6)};
+    pointer-events: none;
+  }
+}
+
+// The wheel with a key tucked into each of its upper corners: countries on
+// the left, the country's channels on the right.
+.wheelArea {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: #{fn.toVw(38.4)};
+}
+
+// A pill between the two list keys, clear of the wheel's rim.
+.guideKey {
+  @extend %dome;
+  position: absolute;
+  top: #{fn.toVw(0)};
+  left: 50%;
+  z-index: 1;
+  height: #{fn.toVw(28.8)};
+  padding: 0 #{fn.toVw(13.6)};
+  border-radius: 999px;
+  font-family: $system-font;
+  font-size: #{fn.toVw(10.56)};
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.75);
+  translate: -50% 0;
+}
+
+.listKey {
+  @extend %dome;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: #{fn.toVw(30.4)};
+  height: #{fn.toVw(30.4)};
+  border-radius: 50%;
+  color: rgba(245, 245, 247, 0.5);
+
+  &[data-side="left"] {
+    left: 0;
+  }
+
+  &[data-side="right"] {
+    right: 0;
+  }
+
+  &[data-active] {
+    color: #fff;
+  }
+
+  svg {
+    width: #{fn.toVw(13.6)};
+    height: #{fn.toVw(13.6)};
+  }
+}
+
+// The select button is dished, not domed.
+.select {
+  @extend %focus;
+  position: absolute;
+  inset: 31%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 70%, #2c2c30, #141416);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.75),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  color: rgba(245, 245, 247, 0.55);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 100ms ease-out,
+    color 150ms ease-out;
+
+  &:active {
+    transform: scale(0.95);
+    color: #fff;
+  }
+
+  svg {
+    width: #{fn.toVw(14.4)};
+    height: #{fn.toVw(14.4)};
+    pointer-events: none;
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, #{fn.toVw(46.4)});
+  grid-template-rows: repeat(2, #{fn.toVw(46.4)});
+  column-gap: #{fn.toVw(25.6)};
+  row-gap: #{fn.toVw(12.8)};
+}
+
+.round {
+  @extend %dome;
+  grid-column: 1;
+  border-radius: 50%;
+
+  &[data-active] {
+    color: #fff;
+  }
+
+  &:not([data-active]) {
+    color: rgba(245, 245, 247, 0.5);
+  }
+}
+
+// One long dome, + over −, that rocks toward the end held.
+.volume {
+  @extend %dome;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 999px;
+  cursor: default;
+  transform: perspective(#{fn.toVw(192)}) rotateX(0deg);
+  transition:
+    transform 240ms $spring,
+    box-shadow 100ms ease-out;
+
+  &:active {
+    transform: perspective(#{fn.toVw(192)}) rotateX(0deg);
+  }
+
+  &::after {
+    inset: 3% 22% 70%;
+  }
+
+  &[data-pressed] {
+    transition: transform 70ms ease-out;
+  }
+
+  &[data-pressed="up"] {
+    transform: perspective(#{fn.toVw(192)}) rotateX(9deg);
+  }
+
+  &[data-pressed="down"] {
+    transform: perspective(#{fn.toVw(192)}) rotateX(-9deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-pressed] {
+      transition: none;
+    }
+  }
+}
+
+.volumeHalf {
+  @extend %focus;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: $glyph;
+  font: 300 #{fn.toVw(21.6)} / 1 $system-font;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// Engraved maker's mark with a striped badge.
+.badge {
+  display: flex;
+  align-items: center;
+  gap: #{fn.toVw(6.4)};
+  margin: #{fn.toVw(3.2)} 0 0;
+  color: rgba(0, 0, 0, 0.38);
+  font: 600 #{fn.toVw(8.8)} / 1 $system-font;
+  letter-spacing: 0.25em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.stripes {
+  width: #{fn.toVw(10.4)};
+  height: #{fn.toVw(10.4)};
+  border-radius: #{fn.toVw(2.4)};
+  background: linear-gradient(
+    to bottom,
+    #61bb46 0 16.6%,
+    #fdb827 16.6% 33.3%,
+    #f5821f 33.3% 50%,
+    #e03a3e 50% 66.6%,
+    #963d97 66.6% 83.3%,
+    #009ddc 83.3%
+  );
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+}

@@ -1,17 +1,7 @@
 // @ts-check
-import { createReadStream } from "node:fs";
-import { cp, readdir } from "node:fs/promises";
-import { extname } from "node:path";
+import { cp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-
-const faviconDir = new URL("./favicon/", import.meta.url);
-
-const contentTypes = {
-  ".ico": "image/x-icon",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".webmanifest": "application/manifest+json",
-};
+import { faviconDir, faviconMiddleware } from "./favicon.js";
 
 /**
  * Serves the shared favicon set from the site root in dev and copies it into
@@ -24,17 +14,7 @@ export default function studioblrAssets() {
     name: "@studioblr/assets",
     hooks: {
       "astro:server:setup": async ({ server }) => {
-        const files = new Set(await readdir(faviconDir));
-        server.middlewares.use((req, res, next) => {
-          const name = req.url?.split("?")[0].slice(1);
-          if (!name || !files.has(name)) return next();
-          res.setHeader(
-            "Content-Type",
-            contentTypes[/** @type {keyof typeof contentTypes} */ (extname(name))] ??
-              "application/octet-stream",
-          );
-          createReadStream(new URL(name, faviconDir)).pipe(res);
-        });
+        server.middlewares.use(await faviconMiddleware());
       },
       "astro:build:done": async ({ dir }) => {
         await cp(fileURLToPath(faviconDir), fileURLToPath(dir), { recursive: true });

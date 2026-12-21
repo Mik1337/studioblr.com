@@ -1,0 +1,46 @@
+{
+  "name": "@studioblr/tv",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "channels": "node scripts/import-channels.mjs --force",
+    "dev": "node scripts/import-channels.mjs && vite",
+    "dev:worker": "pnpm build && wrangler dev --port 8787",
+    "build": "node scripts/import-channels.mjs && tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "pnpm build && wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@nanostores/react": "^2.0.1",
+    "@studioblr/assets": "workspace:*",
+    "d3-geo": "^3.1.2",
+    "hls.js": "^1.7.5",
+    "i18n-iso-countries": "^7.14.0",
+    "lucide-react": "^1.94.0",
+    "nanostores": "^1.5.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sass": "^1.109.0",
+    "topojson-client": "^3.1.0",
+    "vaul": "^1.1.2",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "wrangler": "4.173.1"
+  }
+}

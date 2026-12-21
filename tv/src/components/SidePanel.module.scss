@@ -1,0 +1,233 @@
+@use "~/styles/helpers/functions" as fn;
+
+$paper: #f5eedf;
+$ink: #2b2017;
+$muted: rgba($ink, 0.58);
+$rule: rgba($ink, 0.12);
+$red-oxide: #8a2a1c;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: $ink;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: #{fn.toVw(14)};
+  line-height: 1.4;
+}
+
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+// Lifting is a larger, physical move: quick off the floor, settling in hand.
+$lift: cubic-bezier(0.32, 0.72, 0, 1);
+$set-down: cubic-bezier(0.65, 0, 0.35, 1);
+
+// Desktop: the remote on the floor beside the set. Lives inside the room's
+// size container, so it can read the set's width (--tv) and the floor line
+// (--ground).
+//
+// The box sits where the remote is held. Set down is a transform from
+// there: across to the set's right and scaled down, standing on the floor.
+.desk {
+  --rw: #{fn.toVw(240)};
+  --rest-scale: 0.5;
+  --held-right: max(#{fn.toVw(24)}, 3cqw);
+  --held-bottom: 2cqh;
+  // Centre of the held remote, and where it lies: against the set's right
+  // side by the speaker grille, kept inside the room on narrow windows.
+  --held-x: calc(100cqw - var(--held-right) - var(--rw) / 2);
+  --rest-x: min(
+    calc(50cqw + var(--tv) / 2 + var(--rw) * var(--rest-scale) * 0.2),
+    calc(100cqw - var(--rw) * var(--rest-scale) * 0.6 - #{fn.toVw(16)})
+  );
+  // The body's bottom edge rests level with the bottom of the cabinet.
+  --rest-y: calc(var(--ground) - 100cqh + var(--held-bottom) + #{fn.toVw(24)});
+
+  position: absolute;
+  right: var(--held-right);
+  bottom: var(--held-bottom);
+  z-index: 3;
+  width: var(--rw);
+  max-height: calc(100cqh - 2 * var(--held-bottom));
+  pointer-events: none;
+}
+
+.deskRemote {
+  position: relative;
+  pointer-events: auto;
+  // The bottom of the remote's body, inside the section's padding.
+  transform-origin: 50% calc(100% - #{fn.toVw(24)});
+  transform: translate(calc(var(--rest-x) - var(--held-x)), var(--rest-y))
+    scale(var(--rest-scale));
+  transition:
+    transform 420ms $set-down,
+    filter 420ms $set-down;
+
+  filter: brightness(1) drop-shadow(0 #{fn.toVw(4)} #{fn.toVw(5.6)} rgba(0, 0, 0, 0.5));
+
+  // In the dark only the screen lights it.
+  :global(html[data-room="dark"]) & {
+    filter: brightness(0.55) drop-shadow(0 #{fn.toVw(4)} #{fn.toVw(5.6)} rgba(0, 0, 0, 0.5));
+  }
+
+  // Held up close: lit by the room, and well off the floor.
+  .desk[data-held] & {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1) drop-shadow(0 #{fn.toVw(28)} #{fn.toVw(40)} rgba(0, 0, 0, 0.55));
+    transition:
+      transform 560ms $lift,
+      filter 300ms $ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    .desk[data-held] & {
+      transition: none;
+    }
+  }
+}
+
+// Lying down, the whole remote is one target: pick it up.
+.pickUp {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: #{fn.toVw(32)};
+  background: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 6px solid rgba(255, 226, 180, 0.9);
+    outline-offset: #{fn.toVw(8)};
+  }
+}
+
+%pill {
+  display: inline-flex;
+  align-items: center;
+  gap: #{fn.toVw(7.2)};
+  padding: #{fn.toVw(8.8)} #{fn.toVw(14.4)};
+  border: 1px solid rgba($ink, 0.14);
+  border-radius: 999px;
+  background: rgba($paper, 0.92);
+  color: $ink;
+  font: 600 #{fn.toVw(13)} / 1 ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 #{fn.toVw(4)} #{fn.toVw(12)} #{fn.toVw(-4)} rgba(60, 30, 10, 0.35);
+  transition:
+    transform 120ms ease-out,
+    background-color 150ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background: $paper;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba($red-oxide, 0.6);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: #{fn.toVw(16)};
+    height: #{fn.toVw(16)};
+  }
+}
+
+// Mobile bottom sheet (vaul).
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(20, 8, 2, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  &[data-open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+// Vaul places pixel snap points from the top of the viewport, so the sheet
+// spans it and the remote hangs from the top; the rest is empty and below
+// the fold at either snap.
+.sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 11;
+  height: 100dvh;
+  background: transparent;
+  outline: none;
+  pointer-events: none;
+  // The remote keeps its proportions and scales down as a whole on short
+  // screens: at the 375 design width it stands 646 tall with the handle.
+  --multiplier: min(
+    100vw,
+    480px,
+    calc((92dvh - env(safe-area-inset-bottom)) * 375 / 652)
+  );
+
+}
+
+// Only as wide as the remote, so the set's own controls beside it stay live.
+.sheetInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: #{fn.toVw(216 + 40)};
+  max-width: 100%;
+  margin-inline: auto;
+  pointer-events: auto;
+
+  > .panel {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.raise {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 226, 180, 0.9);
+    outline-offset: -2px;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: #{fn.toVw(16)};
+  padding: #{fn.toVw(20)} #{fn.toVw(20)} #{fn.toVw(24)};
+
+  > * {
+    pointer-events: auto;
+  }
+}

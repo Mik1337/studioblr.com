@@ -1,0 +1,206 @@
+@use "~/styles/helpers/mixins" as mx;
+
+@use "~/styles/helpers/functions" as fn;
+
+// The original green set: a square photo with the screen and controls
+// placed over it in percentages of the artwork.
+
+$panel-gray: #6a7282;
+
+.tv {
+  --tvb: 1.6cqi;
+
+  position: relative;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+// Unpositioned, so the screen and controls placed over it paint on top.
+.body {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.screen {
+  position: absolute;
+  top: 25.5%;
+  left: 15%;
+  width: 56%;
+  height: 46%;
+  overflow: hidden;
+  border-radius: 7% / 9%;
+  background: var(--color-black);
+}
+
+.panel {
+  position: absolute;
+  top: 26%;
+  right: 14.55%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 11.5%;
+  height: 15.5%;
+  padding: #{fn.toVw(4)} #{fn.toVw(4)} #{fn.toVw(8)};
+  border-radius: 2px;
+  background: $panel-gray;
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-family-main);
+  font-size: #{fn.toVw(6.72)};
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.05em;
+  text-align: start;
+  color: rgba(0, 0, 0, 0.5);
+
+  @include mx.desktop {
+    padding-top: #{fn.toVw(8)};
+    font-size: #{fn.toVw(20)};
+  }
+}
+
+.controls {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+}
+
+// Graphite pills, to match the other sets.
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #48484a, #2c2c2e);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+  color: rgba(245, 245, 247, 0.7);
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-origin: center;
+  transition:
+    transform 100ms ease-out,
+    color 150ms ease-out,
+    opacity 150ms ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: #f5f5f7;
+    }
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(245, 245, 247, 0.85);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+}
+
+.previous,
+.next,
+.mute {
+  width: 34%;
+  height: #{fn.toVw(32)};
+
+  // Extends the hit area past the small physical button.
+  &::before {
+    content: "";
+    position: absolute;
+    top: #{fn.toVw(-10)};
+    bottom: #{fn.toVw(-10)};
+  }
+}
+
+.previous::before {
+  left: #{fn.toVw(-12)};
+  right: 0;
+}
+
+.next::before {
+  left: 0;
+  right: 0;
+}
+
+.mute::before {
+  left: 0;
+  right: #{fn.toVw(-12)};
+}
+
+.arrow {
+  width: #{fn.toVw(16)};
+  height: #{fn.toVw(16)};
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.powerSocket {
+  position: absolute;
+  top: 44.5%;
+  right: 14.9%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.35%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-black);
+}
+
+.power {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.powerIcon {
+  width: 45%;
+  height: 45%;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  transition: color 200ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.powerIconOn {
+  color: #f5f5f7;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
+}
+
+// Between the channel panel and the power button, clear of the grille.
+.tv .rocker {
+  position: absolute;
+  top: 42.5%;
+  right: 21%;
+  z-index: 1;
+  width: 2.1%;
+  height: 5.6%;
+
+  button {
+    font-size: calc(var(--tvb) * 0.6);
+  }
+}

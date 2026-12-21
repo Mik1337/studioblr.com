@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "studioblr-tv",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-08",
+  "routes": [{ "pattern": "tv.studioblr.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The homepage goes through the Worker so Discord can get its own preview.
+    "run_worker_first": ["/"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "RATINGS", "class_name": "CountryRatings" }]
+  },
+  // Per viewer network, per Cloudflare location. A viewer reports one watch
+  // minute a minute plus a health check per channel tuned, so fast channel
+  // surfing stays well under these.
+  "ratelimits": [
+    { "name": "REPORT_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "READ_LIMITER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ChatRoom", "CountryRatings"] },
+    { "tag": "v2", "deleted_classes": ["ChatRoom"] }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+}
