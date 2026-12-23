@@ -14,6 +14,22 @@ import "../styles/app.scss";
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
     <title>Studio BLR by Santosh "Mik" Kumar</title>
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="3a0c731a-894e-42f3-9970-ef53ab67c1c7"
+    ></script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-THP2H46D"
+    ></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+    </script>
   </head>
   <body>
     <slot />
