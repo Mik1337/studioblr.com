@@ -12,10 +12,18 @@ import circle from "../assets/circle.svg";
     <Image src={wknd} class="client wknd-image" alt="wknd" />
   </span>
   <span id="thenudge" class="thenudge">
-    <Image src={thenudge} class="client thenudge-image" alt="the/nudge institute" />
+    <Image
+      src={thenudge}
+      class="client thenudge-image"
+      alt="the/nudge institute"
+    />
   </span>
   <span id="North of Zero">
-    <Image src={northofzero} class="client northofzero-image" alt="North of Zero" />
+    <Image
+      src={northofzero}
+      class="client northofzero-image"
+      alt="North of Zero"
+    />
   </span>
   <span id="the^delta" class="thedelta">
     <Image src={thedelta} class="client thedelta-image" alt="the^delta" />
@@ -39,14 +47,14 @@ import circle from "../assets/circle.svg";
 
     @include mx.mobile {
       flex-wrap: wrap;
-      gap: 1rem 0.5rem;
-      max-width: 20rem;
+      gap: fn.toVw(16) fn.toVw(8);
+      max-width: fn.toVw(320);
       height: auto;
       @include mx.rise(4);
 
       > span {
-        flex: 0 0 6rem;
-        height: 2.75rem;
+        flex: 0 0 fn.toVw(96);
+        height: fn.toVw(44);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -62,13 +70,13 @@ import circle from "../assets/circle.svg";
     @include mx.mobile {
       width: auto;
       max-width: 100%;
-      max-height: 1.625rem;
+      max-height: fn.toVw(26);
     }
   }
 
   .circle-image {
     @include mx.mobile {
-      max-height: 2.5rem;
+      max-height: fn.toVw(40);
     }
   }
 </style>

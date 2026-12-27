@@ -1,0 +1,18 @@
+.fancy-text {
+  position: relative;
+}
+
+.fancy-text-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.fancy-text.is-fancy-ready {
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  background: none;
+}

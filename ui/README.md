@@ -40,3 +40,17 @@ In a project with a `components.json`:
 pnpm dlx shadcn@latest registry add @studioblr=https://ui.studioblr.com/r/{name}.json
 pnpm dlx shadcn@latest add @studioblr/theme @studioblr/button
 ```
+
+## Deploy
+
+Requires Node.js `>=22.23.4` and `pnpm`.
+
+Build the registry JSON files (`public/r/`) and the static Astro site (`dist/`):
+
+```sh
+pnpm --filter @studioblr/ui build
+```
+
+Then upload `ui/dist/` to your static host. There's no deploy script or
+Cloudflare project for the registry yet.
+

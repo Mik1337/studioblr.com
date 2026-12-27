@@ -28,12 +28,23 @@ import logo from "../assets/studioblr.svg";
     </div>
   </main>
   <footer class="footer">
+    <a class="link" href="/work">
+      work
+    </a>
+    <a class="link" href="/blog">
+      thoughts in writing
+    </a>
+    <a class="link" href="/gear">
+      my gear
+    </a>
     <a
       class="link"
       href="https://wa.me/message/3HRHSASR2NPIG1"
       target="_blank"
-      rel="noopener noreferrer">Contact me</a
+      rel="noopener noreferrer"
     >
+      Contact me
+    </a>
   </footer>
 </div>
 
@@ -118,15 +129,15 @@ import logo from "../assets/studioblr.svg";
     align-items: center;
 
     @include mx.mobile {
-      gap: 2.5rem;
-      padding: 2.75rem 1.25rem 0;
+      gap: fn.toVw(40);
+      padding: fn.toVw(44) fn.toVw(20) 0;
     }
   }
 
   .row-2 p {
     @include mx.mobile {
       margin: 0;
-      font-size: 0.6875rem;
+      font-size: fn.toVw(11);
       line-height: 1.3;
       font-weight: 500;
       letter-spacing: 0.08em;
@@ -138,11 +149,16 @@ import logo from "../assets/studioblr.svg";
 
   .footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    gap: fn.toVw(28);
     padding: fn.toVw(40) 0;
 
     @include mx.mobile {
-      padding: 2.5rem 0 3rem;
+      gap: fn.toVw(20) fn.toVw(24);
+      padding: fn.toVw(40) fn.toVw(20) fn.toVw(48);
     }
   }
 

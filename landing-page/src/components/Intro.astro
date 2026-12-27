@@ -1,46 +1,454 @@
 ---
-import { Image } from "astro:assets";
-import globe from "../assets/globe.png";
-import hand from "../assets/hand.png";
-import mac from "../assets/mac.png";
+import Websites from "./websites.astro";
+import Apps from "./apps.astro";
+import ITSystems from "./it-systems.astro";
+import AiSystems from "./ai-systems.astro";
+import Dashboard from "./dashboard.astro";
 ---
 
-<div class="line">
+<div class="line" data-chips>
   <div class="line-item">
-    <p>I build</p>
-    <div id="build" class="">
-      <div class="globe-container">
-        <Image src={globe} alt="" class="globe" />
-        <p class="fancy-text globe-text-1">studioblr.com</p>
-        <p class="fancy-text globe-text-2">websites</p>
+    <p>I make</p>
+    <div
+      class="chip"
+      data-chip
+      data-work="/work#make"
+      role="button"
+      tabindex="0"
+      aria-label="Show another service"
+    >
+      <div
+        class="chip-face"
+        data-name="websites"
+        data-label="Websites"
+        data-note="Sites with a clear point of view, built to load fast and read well."
+      >
+        <Websites angle={0} />
+      </div>
+      <div
+        class="chip-face"
+        data-name="apps"
+        data-label="Apps"
+        data-note="Product apps and interfaces, from the first screen to the flows people actually use."
+        hidden
+      >
+        <Apps />
+      </div>
+      <div
+        class="chip-face"
+        data-name="dashboard"
+        data-label="Dashboards"
+        data-note="Dashboards that make the numbers readable, so the team can see what changed."
+        hidden
+      >
+        <Dashboard />
+      </div>
+    </div>
+  </div>
+  <div class="line-item" style="display: none;">
+    <p>
+      <span class="sep">,</span> design
+    </p>
+    <div
+      class="chip"
+      data-chip
+      data-work="/work#make"
+      role="button"
+      tabindex="0"
+      aria-label="Show another service"
+    >
+      <div
+        class="chip-face"
+        data-name="apps"
+        data-label="Apps"
+        data-note="Product apps and interfaces, from the first screen to the flows people actually use."
+      >
+        <Apps angle={0} />
+      </div>
+      <div
+        class="chip-face"
+        data-name="websites"
+        data-label="Websites"
+        data-note="Sites with a clear point of view, built to load fast and read well."
+        hidden
+      >
+        <Websites angle={0} />
       </div>
     </div>
   </div>
   <div class="line-item">
-    <p><span class="sep">,</span> design</p>
-    <div id="design" class="">
-      <div class="hand-container">
-        <Image src={hand} alt="" class="hand" />
-        <p class="fancy-text hand-text">Apps</p>
+    <p>
+      <span class="sep">,</span> and setup
+    </p>
+    <div
+      class="chip"
+      data-chip
+      data-work="/work#setup"
+      role="button"
+      tabindex="0"
+      aria-label="Show another service"
+    >
+      <div
+        class="chip-face"
+        data-name="IT Systems"
+        data-label="IT Systems"
+        data-note="Setup for the machines, accounts, and day-to-day tools a small team runs on."
+      >
+        <ITSystems />
+      </div>
+      <div
+        class="chip-face"
+        data-name="AI Agents"
+        data-label="AI Agents"
+        data-note="Practical AI wired into the work you already do."
+        hidden
+      >
+        <AiSystems />
       </div>
     </div>
   </div>
-  <div class="line-item">
-    <p><span class="sep">,</span> and setup</p>
-    <div id="setup" class="">
-      <div class="mac-container">
-        <Image src={mac} alt="" class="mac" />
-        <p class="fancy-text mac-text">IT Systems</p>
-      </div>
-    </div>
-  </div>
+  <p class="chip-status" aria-live="polite"></p>
+</div>
+<div class="chip-scrim" data-chip-scrim hidden></div>
+<div class="chip-note" data-chip-note hidden aria-live="polite">
+  <div class="chip-note-list" data-chip-note-list></div>
+  <a class="chip-note-more" data-chip-note-more href="/work">
+    Learn more
+  </a>
 </div>
 
 <style lang="scss">
   @use "../styles/helpers/functions" as fn;
   @use "../styles/helpers/mixins" as mx;
 
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: fn.toVw(120);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: fn.toVw(2) solid var(--color-primary);
+      outline-offset: fn.toVw(4);
+    }
+
+    @include mx.mobile {
+      height: fn.toVw(96);
+    }
+  }
+
+  .chip.is-open::after {
+    content: "";
+    position: absolute;
+    inset: fn.toVw(-12) fn.toVw(-16) fn.toVw(-12);
+    z-index: 0;
+  }
+
+  .chip.is-swapping {
+    overflow: hidden;
+  }
+
+  .chip-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 80%;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &.is-leaving,
+    &.is-peeking {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    &.is-peeking {
+      z-index: 4;
+    }
+
+    :global(img) {
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    :global(.fancy-text) {
+      white-space: nowrap;
+    }
+  }
+
+  .chip.is-open {
+    z-index: 50;
+  }
+
+  .chip.is-open .chip-face:not(.is-peeking):not(.is-leaving) {
+    position: relative;
+    z-index: 3;
+  }
+
+  .chip-scrim {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 40;
+    background: rgb(255 255 255 / 0.42);
+    backdrop-filter: blur(fn.toVw(16));
+    -webkit-backdrop-filter: blur(fn.toVw(16));
+    pointer-events: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .chip-note {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    width: min(fn.toVw(360), calc(100vw - fn.toVw(40)));
+    max-height: calc(100dvh - fn.toVw(20));
+    padding: fn.toVw(14) fn.toVw(16) fn.toVw(16);
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.94);
+    pointer-events: auto;
+
+    &[hidden] {
+      display: none;
+    }
+
+    @include mx.mobile {
+      padding: fn.toVw(10) fn.toVw(12);
+    }
+
+    @include mx.desktop {
+      width: min(fn.toVw(1120), calc(100vw - fn.toVw(96)));
+      padding: fn.toVw(16) fn.toVw(28) fn.toVw(16);
+      background: transparent;
+    }
+  }
+
+  .chip-note-list {
+    display: flex;
+    flex-direction: column;
+    gap: fn.toVw(16);
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    @include mx.mobile {
+      gap: fn.toVw(10);
+    }
+
+    @include mx.desktop {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(fn.toVw(240), 1fr));
+      gap: fn.toVw(48);
+    }
+  }
+
+  :global(.chip-note-item) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    text-align: left;
+
+    @include mx.desktop {
+      align-items: center;
+      text-align: center;
+    }
+  }
+
+  :global(.chip-note-icon) {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    width: 100%;
+    height: fn.toVw(72);
+    margin: 0 0 fn.toVw(10);
+    overflow: visible;
+    pointer-events: none;
+
+    @include mx.mobile {
+      height: fn.toVw(64);
+      margin-bottom: fn.toVw(8);
+    }
+
+    @include mx.desktop {
+      justify-content: center;
+      height: fn.toVw(76);
+      margin-bottom: fn.toVw(10);
+    }
+  }
+
+  :global(.chip-note-icon > *) {
+    display: flex;
+    align-items: flex-end;
+    max-width: 100%;
+  }
+
+  :global(.chip-note-icon img) {
+    width: auto;
+    max-width: 100%;
+    max-height: fn.toVw(64);
+    object-fit: contain;
+
+    @include mx.mobile {
+      max-height: fn.toVw(56);
+    }
+
+    @include mx.desktop {
+      max-height: fn.toVw(68);
+    }
+  }
+
+  :global(.chip-note-icon .globe-container) {
+    width: auto;
+    padding-inline: 0;
+    align-items: flex-start;
+
+    @include mx.desktop {
+      padding-inline: fn.toVw(16);
+      align-items: center;
+    }
+  }
+
+  :global(.chip-note-icon .globe) {
+    width: fn.toVw(56);
+
+    @include mx.desktop {
+      width: fn.toVw(72);
+    }
+  }
+
+  :global(.chip-note-icon .hand) {
+    width: fn.toVw(88);
+
+    @include mx.desktop {
+      width: fn.toVw(112);
+    }
+  }
+
+  :global(.chip-note-icon .dashboard) {
+    width: fn.toVw(78);
+
+    @include mx.desktop {
+      width: fn.toVw(108);
+    }
+  }
+
+  :global(.chip-note-icon .mac) {
+    width: fn.toVw(52);
+
+    @include mx.desktop {
+      width: fn.toVw(68);
+    }
+  }
+
+  :global(.chip-note-icon .ai) {
+    width: fn.toVw(64);
+
+    @include mx.desktop {
+      width: fn.toVw(84);
+    }
+  }
+
+  :global(.chip-note-icon .globe-text-2),
+  :global(.chip-note-icon .hand-text),
+  :global(.chip-note-icon .dashboard-text),
+  :global(.chip-note-icon .mac-text),
+  :global(.chip-note-icon .seo-text),
+  :global(.chip-note-icon .ai-text) {
+    display: none;
+  }
+
+  :global(.chip-note-name) {
+    margin: 0 0 fn.toVw(4);
+    font-size: fn.toVw(13);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    text-align: inherit;
+
+    @include mx.desktop {
+      margin-bottom: fn.toVw(8);
+      font-size: fn.toVw(16);
+    }
+  }
+
+  :global(.chip-note-copy) {
+    margin: 0;
+    max-width: fn.toVw(280);
+    font-size: fn.toVw(13);
+    line-height: 1.45;
+    color: var(--color-gray);
+    text-align: inherit;
+    text-wrap: pretty;
+
+    @include mx.mobile {
+      max-width: none;
+    }
+
+    @include mx.desktop {
+      font-size: fn.toVw(15);
+      line-height: 1.5;
+    }
+  }
+
+  .chip-note-more {
+    @include mx.text-underline;
+    display: inline-block;
+    flex: 0 0 auto;
+    margin-top: fn.toVw(16);
+    color: var(--color-text);
+    font-size: fn.toVw(13);
+
+    @include mx.desktop {
+      display: block;
+      width: fit-content;
+      margin: fn.toVw(16) auto 0;
+      font-size: fn.toVw(15);
+    }
+
+    &:focus-visible {
+      outline: fn.toVw(2) solid var(--color-primary);
+      outline-offset: fn.toVw(4);
+    }
+  }
+
+  :global(.chip-note-item.is-current .chip-note-name) {
+    color: var(--color-primary);
+  }
+
+  .chip-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   .line {
+    position: relative;
     display: flex;
     gap: fn.toVw(40);
     flex-wrap: wrap;
@@ -52,17 +460,18 @@ import mac from "../assets/mac.png";
     @include mx.mobile {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      column-gap: 2.5rem;
-      row-gap: 0.25rem;
-      max-width: 22rem;
+      column-gap: fn.toVw(40);
+      row-gap: fn.toVw(4);
+      max-width: fn.toVw(352);
       height: auto;
     }
   }
 
   .line-item {
+    position: relative;
     display: flex;
     flex-direction: row;
-    gap: fn.toVw(50);
+    gap: fn.toVw(28);
     align-items: center;
     justify-content: center;
 
@@ -73,27 +482,26 @@ import mac from "../assets/mac.png";
         margin: 0;
         justify-self: end;
         align-self: center;
-        font-size: 1.25rem;
+        font-size: fn.toVw(20);
         line-height: 1.1;
         letter-spacing: -0.02em;
         white-space: nowrap;
       }
 
-      > div {
+      > .chip {
         justify-self: start;
-        width: 6rem;
-        height: 6rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
       }
 
       @for $n from 1 through 3 {
-        &:nth-child(#{$n}) > * {
+        &:nth-child(#{$n}) > :global(*) {
           @include mx.rise($n - 1);
         }
       }
     }
+  }
+
+  .line-item:has(.chip.is-open) {
+    z-index: 50;
   }
 
   .sep {
@@ -102,117 +510,524 @@ import mac from "../assets/mac.png";
     }
   }
 
-  .fancy-text {
-    // Unbounded is a variable font (200-900), so a slightly higher weight gives
-    // the "thicker edge" look with the same gradient in every browser.
-    font-weight: 500;
-    font-size: fn.toVw(17.5);
-    line-height: fn.toVw(22);
-
-    background: linear-gradient(180deg, #6d9669 0%, #2e7093 100%), #000000;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-
-    @include mx.mobile {
-      font-size: 0.75rem;
-      line-height: 1;
-      white-space: nowrap;
-    }
-  }
-
-  .globe-container {
-    position: relative;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    .globe {
-      width: fn.toVw(80);
-
-      @include mx.mobile {
-        width: 4.25rem;
-      }
-    }
-
-    .globe-text-1 {
-      position: absolute;
-      top: 28%;
-      left: -10%;
-      rotate: -20deg;
-      text-transform: uppercase;
-      font-size: fn.toVw(12);
-
-      @include mx.mobile {
-        font-size: 0.5rem;
-        letter-spacing: 0.04em;
-      }
-    }
-
-    .globe-text-2 {
-    }
-  }
-
-  .dashboard-container {
-    position: relative;
-
-    .dashboard {
-      width: fn.toVw(80);
-
-      @include mx.mobile {
-        width: fn.toVw(50);
-      }
-    }
-  }
-
-  .hand-container {
-    position: relative;
-
-    .hand {
-      touch-action: none;
-      user-select: none;
-      width: fn.toVw(136.65);
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-
-      @include mx.mobile {
-        width: 5.75rem;
-      }
-    }
-
-    .hand-text {
-      position: absolute;
-      top: 55%;
-      left: 43%;
-      rotate: -11deg;
-      transform: translate(-50%, -50%);
-
-      @include mx.mobile {
-        font-size: 0.75rem;
-      }
-    }
-  }
-
-  .mac-container {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    .mac {
-      width: fn.toVw(80);
-
-      @include mx.mobile {
-        width: 4.25rem;
-      }
-    }
-
-    .mac-text {
+  @media (prefers-reduced-motion: reduce) {
+    .chip-face {
+      transform-origin: center;
     }
   }
 </style>
+
+<script>
+  import gsap from "gsap";
+  import { CustomEase } from "gsap/CustomEase";
+
+  gsap.registerPlugin(CustomEase);
+
+  const spatial = CustomEase.create("chipSpatial", "0.38,1.21,0.22,1");
+  const spatialFast = CustomEase.create(
+    "chipSpatialFast",
+    "0.42,1.67,0.21,0.9",
+  );
+  const effects = CustomEase.create("chipEffects", "0.34,0.8,0.34,1");
+
+  const EVERY = 1.8;
+  const TRAVEL = 12;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  const line = document.querySelector("[data-chips]");
+  const status = line?.querySelector(".chip-status");
+  const chips = [...(line?.querySelectorAll("[data-chip]") ?? [])];
+  const scrim = document.querySelector("[data-chip-scrim]");
+  const note = document.querySelector("[data-chip-note]");
+  const noteList = note?.querySelector("[data-chip-note-list]");
+  const noteMore = note?.querySelector("[data-chip-note-more]");
+
+  if (scrim && scrim.parentElement !== document.body)
+    document.body.append(scrim);
+  if (note && note.parentElement !== document.body) document.body.append(note);
+
+  if (line && chips.length && line.dataset.chipsReady !== "true") {
+    line.dataset.chipsReady = "true";
+    const reduceMotion = () => motionQuery.matches;
+    let cursor = 0;
+    let timer;
+    let closeTimer;
+    let inView = false;
+    let peeked = null;
+
+    const noteHasFocus = () =>
+      Boolean(
+        note && document.activeElement && note.contains(document.activeElement),
+      );
+
+    const cancelClose = () => {
+      window.clearTimeout(closeTimer);
+    };
+
+    const scheduleClose = () => {
+      cancelClose();
+      closeTimer = window.setTimeout(() => {
+        if (note?.matches(":hover") || noteHasFocus()) return;
+        if (peeked && document.activeElement === peeked) return;
+        closePeek();
+        schedule();
+      }, 180);
+    };
+
+    const facesOf = (chip) => [...chip.querySelectorAll(".chip-face")];
+
+    const currentFace = (chip) =>
+      facesOf(chip).find(
+        (face) =>
+          !face.hidden &&
+          !face.classList.contains("is-leaving") &&
+          !face.classList.contains("is-peeking"),
+      );
+
+    const killChip = (chip) => {
+      chip._peekTl?.kill();
+      gsap.killTweensOf(chip);
+      facesOf(chip).forEach((face) => {
+        gsap.killTweensOf(face);
+        const icon = face.querySelector("img");
+        if (icon) gsap.killTweensOf(icon);
+      });
+    };
+
+    const lock = (chip) => {
+      const faces = facesOf(chip);
+      const snapshot = faces.map((face) => ({
+        hidden: face.hidden,
+        leaving: face.classList.contains("is-leaving"),
+        peeking: face.classList.contains("is-peeking"),
+      }));
+      const previous = chip.style.width;
+      let max = 0;
+
+      chip.style.width = "auto";
+      faces.forEach((face, index) => {
+        faces.forEach((other, otherIndex) => {
+          other.hidden = otherIndex !== index;
+          other.classList.remove("is-leaving", "is-peeking");
+        });
+        max = Math.max(max, Math.ceil(chip.getBoundingClientRect().width));
+      });
+
+      faces.forEach((face, index) => {
+        const state = snapshot[index];
+        face.hidden = state.hidden;
+        face.classList.toggle("is-leaving", state.leaving);
+        face.classList.toggle("is-peeking", state.peeking);
+      });
+
+      if (max > 24) chip.style.width = `${max}px`;
+      else chip.style.width = previous;
+    };
+
+    const announce = (face) => {
+      if (status && face?.dataset.name) status.textContent = face.dataset.name;
+    };
+
+    const refreshFancy = () => {
+      window.dispatchEvent(new Event("fancy-text:refresh"));
+    };
+
+    const clearPeekFaces = (chip) => {
+      facesOf(chip).forEach((face) => {
+        if (!face.classList.contains("is-peeking")) return;
+        face.classList.remove("is-peeking");
+        face.hidden = true;
+        gsap.set(face, { clearProps: "transform,opacity,filter,visibility" });
+      });
+      const shown = currentFace(chip);
+      if (shown) gsap.set(shown, { clearProps: "transform" });
+      chip.classList.remove("is-open");
+      chip.removeAttribute("aria-expanded");
+    };
+
+    const fillNote = (chip) => {
+      if (!noteList) return;
+      const faces = facesOf(chip);
+      const current = currentFace(chip);
+      const ordered = current
+        ? [current, ...faces.filter((face) => face !== current)]
+        : faces;
+      noteList.replaceChildren();
+      ordered.forEach((face) => {
+        const item = document.createElement("div");
+        item.className = "chip-note-item";
+        if (face === current) item.classList.add("is-current");
+        const icon = document.createElement("div");
+        icon.className = "chip-note-icon";
+        icon.setAttribute("aria-hidden", "true");
+        const visual = face.firstElementChild?.cloneNode(true);
+        if (visual) {
+          visual.querySelectorAll(".hand-horizontal").forEach((node) => {
+            node.classList.remove("hand-horizontal");
+          });
+          visual.querySelectorAll(".hand-text-horizontal").forEach((node) => {
+            node.classList.remove("hand-text-horizontal");
+          });
+          icon.append(visual);
+        }
+        const name = document.createElement("p");
+        name.className = "chip-note-name";
+        name.textContent = face.dataset.label || face.dataset.name || "";
+        const copy = document.createElement("p");
+        copy.className = "chip-note-copy";
+        copy.textContent = face.dataset.note ?? "";
+        item.append(icon, name, copy);
+        noteList.append(item);
+      });
+      if (noteMore) noteMore.href = chip.dataset.work || "/work";
+      refreshFancy();
+    };
+
+    const placeNote = (chip) => {
+      if (!note) return;
+      const height = note.offsetHeight || 0;
+      if (window.innerWidth >= 768) {
+        const lineRect = line.getBoundingClientRect();
+        const footerTop =
+          document.querySelector("footer")?.getBoundingClientRect().top ??
+          window.innerHeight;
+        const floor = Math.min(window.innerHeight - 24, footerTop - 12);
+        let top = lineRect.bottom + 20;
+        if (top + height > floor) {
+          top = Math.max(16, floor - height);
+        }
+        gsap.set(note, {
+          left: window.innerWidth / 2,
+          top,
+          xPercent: -50,
+          y: 0,
+        });
+        return;
+      }
+      const rect = chip.getBoundingClientRect();
+      const width = note.offsetWidth || 280;
+      const center = rect.left + rect.width / 2;
+      const min = width / 2 + 16;
+      const max = window.innerWidth - width / 2 - 16;
+      const left = Math.min(max, Math.max(min, center));
+      let top = rect.bottom + 12;
+      const maxTop = window.innerHeight - height - 12;
+      if (top > maxTop) top = Math.max(12, maxTop);
+      gsap.set(note, { left, top, xPercent: -50, y: 0 });
+    };
+
+    const hideFocus = (immediate = false) => {
+      if (!scrim || !note) return;
+      const finish = () => {
+        scrim.hidden = true;
+        note.hidden = true;
+        gsap.set([scrim, note], {
+          clearProps: "opacity,visibility,transform",
+        });
+      };
+      gsap.killTweensOf([scrim, note]);
+      if (immediate || reduceMotion()) {
+        finish();
+        return;
+      }
+      gsap.to([scrim, note], {
+        autoAlpha: 0,
+        duration: 0.2,
+        ease: effects,
+        onComplete: finish,
+      });
+    };
+
+    const showFocus = (chip) => {
+      if (!scrim || !note) return;
+      const alreadyOpen = !scrim.hidden;
+      fillNote(chip);
+      scrim.hidden = false;
+      note.hidden = false;
+      placeNote(chip);
+      gsap.killTweensOf([scrim, note]);
+      if (alreadyOpen || reduceMotion()) {
+        gsap.set(scrim, { autoAlpha: 1 });
+        gsap.set(note, { autoAlpha: 1, xPercent: -50, y: 0 });
+        return;
+      }
+      gsap.fromTo(
+        scrim,
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.28, ease: effects },
+      );
+      gsap.fromTo(
+        note,
+        { autoAlpha: 0, xPercent: -50, y: 10 },
+        { autoAlpha: 1, xPercent: -50, y: 0, duration: 0.32, ease: spatial },
+      );
+    };
+
+    const closePeek = (immediate = false, keepFocus = false) => {
+      cancelClose();
+      if (!peeked) return;
+      const chip = peeked;
+      peeked = null;
+      chip._peekTl?.kill();
+
+      const finish = () => {
+        clearPeekFaces(chip);
+      };
+
+      if (!keepFocus) hideFocus(immediate || reduceMotion());
+
+      killChip(chip);
+      finish();
+    };
+
+    const openPeek = (chip) => {
+      cancelClose();
+      if (peeked === chip) return;
+      if (peeked) closePeek(true, true);
+      if (chip.classList.contains("is-swapping") || !currentFace(chip))
+        settle(chip);
+
+      window.clearTimeout(timer);
+      peeked = chip;
+      chip.classList.add("is-open");
+      chip.setAttribute("aria-expanded", "true");
+
+      showFocus(chip);
+    };
+
+    const settle = (chip) => {
+      if (peeked === chip) closePeek(true);
+      chip._swapId = (chip._swapId || 0) + 1;
+      const shown =
+        currentFace(chip) ??
+        facesOf(chip).find(
+          (face) => !face.hidden && !face.classList.contains("is-peeking"),
+        ) ??
+        facesOf(chip)[0];
+      killChip(chip);
+      facesOf(chip).forEach((face) => {
+        const icon = face.querySelector("img");
+        face.classList.remove("is-leaving", "is-peeking");
+        face.hidden = face !== shown;
+        gsap.set(face, { clearProps: "transform,opacity,filter,visibility" });
+        if (icon) gsap.set(icon, { clearProps: "transform" });
+      });
+      chip.classList.remove("is-swapping", "is-open");
+      chip.removeAttribute("aria-expanded");
+      lock(chip);
+      refreshFancy();
+      return shown;
+    };
+
+    const swap = (chip) => {
+      const faces = facesOf(chip);
+      if (faces.length < 2) return;
+
+      if (peeked) closePeek(true);
+      if (chip.classList.contains("is-swapping") || !currentFace(chip))
+        settle(chip);
+
+      const outgoing = currentFace(chip);
+      if (!outgoing) return;
+
+      const index = faces.indexOf(outgoing);
+      const incoming = faces[(index + 1) % faces.length];
+      const token = (chip._swapId = (chip._swapId || 0) + 1);
+      const current = () => chip._swapId === token;
+
+      killChip(chip);
+      faces.forEach((face) => {
+        if (face === outgoing || face === incoming) return;
+        face.classList.remove("is-leaving", "is-peeking");
+        face.hidden = true;
+        gsap.set(face, { clearProps: "transform,opacity,filter,visibility" });
+      });
+
+      chip.classList.add("is-swapping");
+      outgoing.classList.add("is-leaving");
+      incoming.hidden = false;
+      announce(incoming);
+      refreshFancy();
+
+      if (reduceMotion()) {
+        outgoing.hidden = true;
+        outgoing.classList.remove("is-leaving");
+        chip.classList.remove("is-swapping");
+        lock(chip);
+        refreshFancy();
+        return;
+      }
+
+      const icon = incoming.querySelector("img");
+
+      gsap.fromTo(
+        outgoing,
+        { yPercent: 0, autoAlpha: 1, filter: "blur(0px)" },
+        {
+          yPercent: -TRAVEL,
+          autoAlpha: 0,
+          filter: "blur(4px)",
+          duration: 0.2,
+          ease: effects,
+          overwrite: true,
+          onComplete: () => {
+            if (!current() || incoming === outgoing) return;
+            outgoing.hidden = true;
+            outgoing.classList.remove("is-leaving");
+            gsap.set(outgoing, {
+              clearProps: "transform,opacity,filter,visibility",
+            });
+          },
+        },
+      );
+
+      gsap.fromTo(
+        incoming,
+        { yPercent: TRAVEL, autoAlpha: 0, filter: "blur(4px)" },
+        {
+          yPercent: 0,
+          autoAlpha: 1,
+          filter: "blur(0px)",
+          duration: 0.5,
+          ease: spatial,
+          overwrite: true,
+          onComplete: () => {
+            if (!current()) return;
+            chip.classList.remove("is-swapping");
+            gsap.set(incoming, {
+              clearProps: "transform,opacity,filter,visibility",
+            });
+            lock(chip);
+            refreshFancy();
+          },
+        },
+      );
+
+      if (icon) {
+        gsap.fromTo(
+          icon,
+          { scale: 0.4, rotation: -30 },
+          {
+            scale: 1,
+            rotation: 0,
+            duration: 0.35,
+            ease: spatialFast,
+            overwrite: true,
+            onComplete: () => {
+              if (current()) gsap.set(icon, { clearProps: "transform" });
+            },
+          },
+        );
+      }
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (reduceMotion() || !inView || document.hidden || peeked) return;
+      timer = window.setTimeout(() => {
+        if (cursor % 2 === 0) {
+          swap(chips[0]);
+          swap(chips[1]);
+        } else {
+          swap(chips[2]);
+        }
+        cursor += 1;
+        schedule();
+      }, EVERY * 1000);
+    };
+
+    const advance = (chip) => {
+      if (peeked) closePeek(true);
+      // Keep "I build" and "design" on opposite services so the sentence does not repeat.
+      if (chip === chips[0] || chip === chips[1]) {
+        swap(chips[0]);
+        swap(chips[1]);
+      } else {
+        swap(chip);
+      }
+      schedule();
+    };
+
+    chips.forEach((chip) => {
+      lock(chip);
+      chip.addEventListener("click", () => {
+        if (!hoverQuery.matches && peeked !== chip) {
+          openPeek(chip);
+          return;
+        }
+        advance(chip);
+      });
+      chip.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          if (!hoverQuery.matches && peeked !== chip) {
+            openPeek(chip);
+            return;
+          }
+          advance(chip);
+        }
+      });
+      chip.addEventListener("pointerenter", () => {
+        if (hoverQuery.matches) openPeek(chip);
+      });
+      chip.addEventListener("pointerleave", (event) => {
+        if (note?.contains(event.relatedTarget)) return;
+        if (document.activeElement === chip) return;
+        scheduleClose();
+      });
+      chip.addEventListener("focus", () => openPeek(chip));
+      chip.addEventListener("blur", (event) => {
+        if (note?.contains(event.relatedTarget)) return;
+        scheduleClose();
+      });
+    });
+
+    note?.addEventListener("pointerenter", cancelClose);
+    note?.addEventListener("pointerleave", (event) => {
+      if (peeked?.contains(event.relatedTarget)) return;
+      if (document.activeElement === peeked) return;
+      scheduleClose();
+    });
+    noteMore?.addEventListener("focus", cancelClose);
+    noteMore?.addEventListener("blur", () => {
+      scheduleClose();
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!peeked || hoverQuery.matches) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (peeked.contains(target) || note?.contains(target)) return;
+      closePeek(true);
+      schedule();
+    });
+
+    const refit = () => {
+      chips.forEach((chip) => {
+        if (!chip.querySelector(".is-leaving") && peeked !== chip) lock(chip);
+      });
+      if (peeked) placeNote(peeked);
+    };
+
+    window.addEventListener("resize", refit);
+    document.fonts?.ready.then(refit);
+    line.querySelectorAll("img").forEach((image) => {
+      if (!image.complete)
+        image.addEventListener("load", refit, { once: true });
+    });
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    });
+    observer.observe(line);
+
+    document.addEventListener("visibilitychange", schedule);
+    motionQuery.addEventListener("change", () => {
+      closePeek(true);
+      chips.forEach(settle);
+      schedule();
+    });
+  }
+</script>

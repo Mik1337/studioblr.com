@@ -1,0 +1,19 @@
+---
+import InnerPage from "../layouts/InnerPage.astro";
+---
+
+<InnerPage
+  title="my gear · Studio BLR"
+  description="Gear used at Studio BLR."
+  heading="my gear"
+>
+  <section class="gear" aria-label="my gear"></section>
+</InnerPage>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+
+  .gear {
+    min-height: fn.toVw(192);
+  }
+</style>

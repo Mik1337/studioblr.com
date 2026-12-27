@@ -1,0 +1,127 @@
+---
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  heading: string;
+  wide?: boolean;
+}
+
+const { title, description, heading, wide = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<Layout title={title} description={description}>
+  <div class="page">
+    <header class="bar">
+      <a class="home" href="/">Studio BLR</a>
+      <nav class="nav" aria-label="Site">
+        <a
+          class:list={["link", { current: path === "/work" }]}
+          href="/work"
+          aria-current={path === "/work" ? "page" : undefined}
+        >
+          work
+        </a>
+        <a
+          class:list={["link", { current: path === "/blog" || path.startsWith("/blog/") }]}
+          href="/blog"
+          aria-current={path === "/blog" || path.startsWith("/blog/") ? "page" : undefined}
+        >
+          thoughts in writing
+        </a>
+        <a
+          class:list={["link", { current: path === "/gear" }]}
+          href="/gear"
+          aria-current={path === "/gear" ? "page" : undefined}
+        >
+          my gear
+        </a>
+      </nav>
+    </header>
+    <main class:list={["main", { wide }]}>
+      <h1 class="heading">{heading}</h1>
+      <slot />
+    </main>
+  </div>
+</Layout>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: fn.toVw(40) fn.toVw(66) fn.toVw(80);
+
+    @include mx.mobile {
+      padding: fn.toVw(24) fn.toVw(20) fn.toVw(48);
+    }
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: fn.toVw(16) fn.toVw(32);
+    margin-bottom: fn.toVw(56);
+
+    @include mx.mobile {
+      margin-bottom: fn.toVw(40);
+    }
+  }
+
+  .home {
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: fn.toVw(20) fn.toVw(28);
+  }
+
+  .link {
+    @include mx.text-underline;
+    color: var(--color-gray);
+
+    &.current {
+      color: var(--color-text);
+    }
+  }
+
+  .main {
+    width: 100%;
+    max-width: fn.toVw(672);
+    min-width: 0;
+
+    &.wide {
+      max-width: fn.toVw(760);
+    }
+  }
+
+  .heading {
+    margin-bottom: fn.toVw(40);
+    font-weight: 400;
+    text-transform: none;
+    text-wrap: balance;
+
+    @include mx.mobile {
+      margin-bottom: fn.toVw(32);
+    }
+  }
+
+  .home:focus-visible,
+  .link:focus-visible {
+    outline: fn.toVw(2) solid var(--color-primary);
+    outline-offset: fn.toVw(4);
+  }
+</style>

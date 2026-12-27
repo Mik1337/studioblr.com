@@ -1,5 +1,15 @@
 ---
 import "../styles/app.scss";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Studio BLR by Santosh "Mik" Kumar',
+  description,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -13,7 +23,8 @@ import "../styles/app.scss";
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
-    <title>Studio BLR by Santosh "Mik" Kumar</title>
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
     <script
       defer
       src="https://cloud.umami.is/script.js"
@@ -33,6 +44,9 @@ import "../styles/app.scss";
   </head>
   <body>
     <slot />
+    <script>
+      import "../scripts/fancy-text.js";
+    </script>
   </body>
 </html>
 

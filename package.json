@@ -12,6 +12,8 @@
     "build": "pnpm -r run build",
     "preview": "pnpm --filter landing-page preview",
     "preview:ui": "pnpm --filter @studioblr/ui preview",
-    "preview:tv": "pnpm --filter @studioblr/tv preview"
+    "preview:tv": "pnpm --filter @studioblr/tv preview",
+    "deploy:landing": "pnpm --filter landing-page run deploy",
+    "deploy:tv": "pnpm --filter @studioblr/tv run deploy"
   }
 }

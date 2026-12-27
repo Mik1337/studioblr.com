@@ -1,0 +1,236 @@
+---
+import InnerPage from "../layouts/InnerPage.astro";
+
+const make = [
+  {
+    name: "WKND",
+    href: "https://wknd.com/",
+    services: "Websites, apps",
+    summary:
+      "Music-event marketplace. Next.js site work, React Native apps for iOS and Android, and the APIs behind them.",
+  },
+  {
+    name: "unmute",
+    href: "https://www.unmute.now/",
+    services: "Websites",
+    summary:
+      "Site, forms, and analytics for a Bengaluru nonprofit that collects anonymous stories about workplace harassment and bias.",
+  },
+  {
+    name: "The/Nudge",
+    href: "https://www.thenudge.org/",
+    services: "Apps, dashboards",
+    summary:
+      "Outreach and candidate selection platform for the IAF, incubator, accelerator, prize, and Meta Pragati for AI programs.",
+  },
+  {
+    name: "the^delta",
+    href: "https://thedelta.org.in/",
+    services: "Apps, dashboards",
+    summary:
+      "Outreach, selection, and evaluation platform for the incubator, accelerator, prize, and Meta Pragati for AI programs.",
+  },
+  {
+    name: "The Circle India",
+    href: "https://thecircleindia.org/",
+    services: "Apps, dashboards",
+    summary:
+      "Platform for collecting, tracking, and evaluating candidates in the incubation program.",
+  },
+  {
+    name: "North of Zero",
+    href: "https://www.northofzero.dev/",
+    services: "Websites, apps",
+    summary:
+      "Product and interface design for early-stage teams, from the first screens through the flows people actually use.",
+  },
+  {
+    name: "Fanlytiks",
+    services: "Dashboards",
+    summary:
+      "Sports analytics dashboard: GraphQL APIs, database upkeep, and frontend work so the numbers stayed readable.",
+  },
+  {
+    name: "Happy Hours",
+    services: "Apps",
+    summary: "A curated cocktail app. No ads.",
+  },
+];
+
+const setup = [
+  {
+    name: "The/Nudge",
+    href: "https://www.thenudge.org/",
+    services: "IT Systems",
+    summary:
+      "Apple and Android developer accounts, iOS and Android app deployment, marketing automation, and technical support across the organization.",
+  },
+  {
+    name: "unmute",
+    href: "https://www.unmute.now/",
+    services: "IT Systems",
+    summary:
+      "Forms, analytics, and the general tech a small team needs to keep the site and the research intake running.",
+  },
+];
+---
+
+<InnerPage
+  title="work · Studio BLR"
+  description="Selected websites, apps, dashboards, and setup work from Studio BLR."
+  heading="work"
+  wide
+>
+  <p class="lede">
+    Selected projects. Make is the sites, apps, and dashboards. Setup is the
+    machines, accounts, and tools around them.
+  </p>
+  <nav class="jump" aria-label="Work sections">
+    <a href="#make">Make</a>
+    <a href="#setup">Setup</a>
+  </nav>
+
+  <section class="block" id="make" aria-labelledby="make-heading">
+    <h2 id="make-heading">Make</h2>
+    <p class="intro">
+      Websites, apps, and dashboards with a clear point of view.
+    </p>
+    <ul class="list">
+      {
+        make.map((project) => (
+          <li class="item">
+            <p class="meta">{project.services}</p>
+            {project.href ? (
+              <a class="name" href={project.href} target="_blank" rel="noopener noreferrer">
+                {project.name}
+              </a>
+            ) : (
+              <p class="name">{project.name}</p>
+            )}
+            <p class="summary">{project.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="block" id="setup" aria-labelledby="setup-heading">
+    <h2 id="setup-heading">Setup</h2>
+    <p class="intro">
+      Machines, accounts, and the day-to-day tools a team runs on. Practical AI
+      sits here too, wired into work that already exists.
+    </p>
+    <ul class="list">
+      {
+        setup.map((project) => (
+          <li class="item">
+            <p class="meta">{project.services}</p>
+            {project.href ? (
+              <a class="name" href={project.href} target="_blank" rel="noopener noreferrer">
+                {project.name}
+              </a>
+            ) : (
+              <p class="name">{project.name}</p>
+            )}
+            <p class="summary">{project.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</InnerPage>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+
+  .lede,
+  .intro,
+  .summary {
+    color: var(--color-gray);
+    text-wrap: pretty;
+  }
+
+  .lede {
+    margin-bottom: fn.toVw(20);
+    max-width: fn.toVw(560);
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: fn.toVw(16) fn.toVw(24);
+    margin-bottom: fn.toVw(48);
+
+    a {
+      @include mx.text-underline;
+      color: var(--color-text);
+    }
+
+    a:focus-visible {
+      outline: fn.toVw(2) solid var(--color-primary);
+      outline-offset: fn.toVw(4);
+    }
+
+    @include mx.mobile {
+      margin-bottom: fn.toVw(36);
+    }
+  }
+
+  .block {
+    scroll-margin-top: fn.toVw(32);
+  }
+
+  .block + .block {
+    margin-top: fn.toVw(64);
+
+    @include mx.mobile {
+      margin-top: fn.toVw(48);
+    }
+  }
+
+  h2 {
+    margin-bottom: fn.toVw(10);
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.03em;
+  }
+
+  .intro {
+    margin-bottom: fn.toVw(28);
+    max-width: fn.toVw(520);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: fn.toVw(28);
+  }
+
+  .meta {
+    margin-bottom: fn.toVw(4);
+    color: var(--color-gray);
+    @include mx.font-body2;
+  }
+
+  .name {
+    display: inline-block;
+    margin-bottom: fn.toVw(6);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+  }
+
+  a.name {
+    @include mx.text-underline;
+  }
+
+  a.name:focus-visible {
+    outline: fn.toVw(2) solid var(--color-primary);
+    outline-offset: fn.toVw(4);
+  }
+
+  .summary {
+    max-width: fn.toVw(560);
+  }
+</style>

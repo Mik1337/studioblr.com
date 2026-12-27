@@ -1,4 +1,5 @@
 @use "./helpers/mixins" as mx;
+@use "./helpers/functions" as fn;
 
 .desktop {
   display: block;
@@ -77,11 +78,11 @@
 }
 
 .gap-1 {
-  gap: 1rem;
+  gap: fn.toVw(16);
 }
 
 .gap-2 {
-  gap: 2rem;
+  gap: fn.toVw(32);
 }
 
 .visually-hidden {

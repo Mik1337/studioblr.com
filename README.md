@@ -35,22 +35,19 @@ use `pnpm --filter landing-page <script>`.
 To add a package, add its directory to `pnpm-workspace.yaml` and run
 `pnpm install` from the root to update the shared `pnpm-lock.yaml`.
 
-## Deploy the landing page
+## Deploy
 
-The [GitHub Actions workflow](.github/workflows/deploy-landing-page.yml) builds
-`landing-page/` and uploads `landing-page/dist/` to Cloudflare Pages on relevant
-pushes to `main`. You can also run it manually from the Actions tab on `main`.
+Both sites are Cloudflare Workers deployed with Wrangler from your machine. Log
+in once with `pnpm --filter landing-page exec wrangler login`, then from the root:
 
-One-time setup:
+```sh
+pnpm deploy:landing   # studioblr.com
+pnpm deploy:tv        # tv.studioblr.com
+```
 
-1. Use a Cloudflare Pages project with `main` as its production branch. For a new
-   [Direct Upload project](https://developers.cloudflare.com/pages/get-started/direct-upload/),
-   authenticate with Wrangler, then run
-   `pnpm --filter landing-page exec wrangler pages project create <project-name> --production-branch=main`.
-   If an existing project also deploys through Cloudflare's Git integration,
-   disable its automatic deploys to avoid duplicates.
-2. In GitHub **Settings → Secrets and variables → Actions**, add the repository
-   secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Limit the token to
-   the target account and grant **Account → Cloudflare Pages → Edit**.
-3. In the **Variables** tab, add `CLOUDFLARE_PAGES_PROJECT` with the exact Pages
-   project name.
+Don't drop the `:landing` or `:tv`: `pnpm deploy` is a built-in pnpm command.
+The GitHub Actions deploy workflows fail until the repository has
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets, and the landing page
+workflow targets Cloudflare Pages rather than the Worker, so use these scripts.
+See [landing-page/README.md](landing-page/README.md) and
+[tv/README.md](tv/README.md) for details.

@@ -1,0 +1,58 @@
+---
+import { Image } from "astro:assets";
+import dashboard from "../assets/dashboard.svg";
+---
+
+<div>
+  <div class="dashboard-container">
+    <Image src={dashboard} alt="" class="dashboard" />
+    <p class="fancy-text dashboard-text" data-text="Dashboards">
+      Dashboards
+    </p>
+  </div>
+</div>
+
+<style lang="scss">
+  @use "../styles/helpers/functions" as fn;
+  @use "../styles/helpers/mixins" as mx;
+
+  .fancy-text {
+    // Unbounded is a variable font (200-900), so a slightly higher weight gives
+    // the "thicker edge" look with the same gradient in every browser.
+    font-weight: 500;
+    font-size: fn.toVw(17.5);
+    line-height: fn.toVw(22);
+
+    background: linear-gradient(180deg, #6d9669 0%, #2e7093 100%), #000000;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+
+    @include mx.mobile {
+      font-size: fn.toVw(12);
+      line-height: 1;
+      white-space: nowrap;
+    }
+  }
+
+  .dashboard-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .dashboard {
+      width: fn.toVw(120);
+
+      @include mx.mobile {
+        width: fn.toVw(68);
+      }
+    }
+
+    .dashboard-text {
+      text-align: center;
+    }
+  }
+</style>

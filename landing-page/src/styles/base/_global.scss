@@ -151,7 +151,7 @@ canvas {
   line-height: 1.15 !important;
 
   .line {
-    margin-top: -0.2em !important;
+    margin-top: fn.toVw(-3.6) !important;
   }
 }
 
@@ -159,7 +159,7 @@ canvas {
   line-height: 1.15 !important;
 
   .line {
-    margin-top: -0.23em !important;
+    margin-top: fn.toVw(-4.14) !important;
   }
 }
 
@@ -192,7 +192,7 @@ canvas {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(fn.toVw(8));
   }
   to {
     opacity: 1;

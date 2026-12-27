@@ -1,29 +1,105 @@
 ---
 import { Image } from "astro:assets";
-import globe from "../assets/globe.png";
+import hand from "../assets/hand.png";
+
+interface Props {
+  horizontal?: boolean;
+}
+
+const { horizontal = false } = Astro.props;
 ---
 
-  <div class="line-item">
-    <p>I build</p>
-    <div id="build" class="">
-      <div class="globe-container">
-        <Image src={globe} alt="" class="globe" />
-        <p class="fancy-text globe-text-1">studioblr.com</p>
-        <p class="fancy-text globe-text-2">websites</p>
-      </div>
-    </div>
+<div>
+  <div class="hand-container">
+    <Image
+      src={hand}
+      alt=""
+      class:list={["hand", horizontal && "hand-horizontal"]}
+    />
+    <p
+      class:list={[
+        "fancy-text",
+        "hand-text",
+        horizontal && "hand-text-horizontal",
+      ]}
+      data-text="Apps"
+    >
+      Apps
+    </p>
   </div>
+</div>
 
-	<style lang="scss">
+<style lang="scss">
   @use "../styles/helpers/functions" as fn;
   @use "../styles/helpers/mixins" as mx;
-	
-	  .line-item {
-    display: flex;
-    flex-direction: row;
-    gap: fn.toVw(50);
-    align-items: center;
-    justify-content: center;
-		}
 
-	</style>
+  .fancy-text {
+    // Unbounded is a variable font (200-900), so a slightly higher weight gives
+    // the "thicker edge" look with the same gradient in every browser.
+    font-weight: 500;
+    font-size: fn.toVw(17.5);
+    line-height: fn.toVw(22);
+
+    background: linear-gradient(180deg, #6d9669 0%, #2e7093 100%), #000000;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+
+    @include mx.mobile {
+      font-size: fn.toVw(12);
+      line-height: 1;
+      white-space: nowrap;
+    }
+  }
+
+  .hand-container {
+    position: relative;
+    rotate: 0deg;
+    transform-origin: center;
+
+    .hand {
+      touch-action: none;
+      user-select: none;
+      width: fn.toVw(136.65);
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+
+      @include mx.mobile {
+        width: fn.toVw(80);
+      }
+    }
+
+    .hand-horizontal {
+      rotate: 90deg;
+      @include mx.mobile {
+        width: fn.toVw(90);
+      }
+    }
+
+    .hand-text {
+      position: absolute;
+      font-size: fn.toVw(12);
+      top: 57%;
+      left: 42%;
+      rotate: -11deg;
+      transform: translate(-50%, -50%);
+
+      @include mx.mobile {
+        font-size: fn.toVw(12);
+      }
+    }
+
+    .hand-text-horizontal {
+      top: 34%;
+      left: 41%;
+      rotate: -11deg;
+      transform: translate(-50%, -50%);
+
+      @include mx.mobile {
+        font-size: fn.toVw(8);
+      }
+    }
+  }
+</style>

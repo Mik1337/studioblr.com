@@ -1,0 +1,82 @@
+---
+import InnerPage from "../../layouts/InnerPage.astro";
+import { formatPostDate, getPublishedPosts } from "../../lib/blog";
+
+const posts = await getPublishedPosts();
+---
+
+<InnerPage
+  title='thoughts in writing · Studio BLR'
+  description="Notes from Studio BLR."
+  heading="thoughts in writing"
+>
+  {
+    posts.length === 0 ? (
+      <p class="empty">No posts yet.</p>
+    ) : (
+      <ul class="list">
+        {posts.map((post) => (
+          <li>
+            <a class="post" href={`/blog/${post.id}`}>
+              <time datetime={post.data.pubDate.toISOString()}>
+                {formatPostDate(post.data.pubDate)}
+              </time>
+              <span class="title">{post.data.title}</span>
+              <span class="summary">{post.data.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</InnerPage>
+
+<style lang="scss">
+  @use "../../styles/helpers/functions" as fn;
+  @use "../../styles/helpers/mixins" as mx;
+
+  .empty {
+    color: var(--color-gray);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: fn.toVw(28);
+
+    @include mx.mobile {
+      gap: fn.toVw(28);
+    }
+  }
+
+  .post {
+    display: flex;
+    flex-direction: column;
+    gap: fn.toVw(6.4);
+  }
+
+  .post:focus-visible {
+    outline: fn.toVw(2) solid var(--color-primary);
+    outline-offset: fn.toVw(4);
+  }
+
+  time {
+    @include mx.font-body2;
+    color: var(--color-gray);
+  }
+
+  .title {
+    @include mx.font-heading4($transform: none, $line: 1.15);
+  }
+
+  .summary {
+    color: var(--color-gray);
+    max-width: 100%;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  .post:hover .title {
+    color: var(--color-primary);
+  }
+</style>
