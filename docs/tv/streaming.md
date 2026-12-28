@@ -65,7 +65,9 @@ stateDiagram-v2
 ```
 
 On failure with backups left, `attempt` is bumped and the effect re-runs with
-the next URL. When the last one fails, the screen shows **No signal**.
+the next URL. When the last one fails, the screen shows **No signal** in the
+centre for 4 seconds, then that caption bounces around the glass the way older
+sets did.
 
 Cleanup on every change (new stream, unmount) cancels pending work, destroys
 the hls.js instance, removes `src` and calls `video.load()` so the old stream's

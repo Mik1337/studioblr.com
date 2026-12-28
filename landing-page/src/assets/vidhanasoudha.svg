@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 640" fill="none" role="img" aria-label="Vidhana Soudha">
+  <title>Vidhana Soudha</title>
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4ecdf"/>
+      <stop offset="1" stop-color="#d2c4ae"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8decd"/>
+      <stop offset="1" stop-color="#c8baa4"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#faf4ea"/>
+      <stop offset="1" stop-color="#d4c5ae"/>
+    </linearGradient>
+  </defs>
+
+  <!-- stairs -->
+  <rect x="0" y="612" width="2000" height="28" fill="#bbae99"/>
+  <rect x="40" y="592" width="1920" height="20" fill="#c8bba6"/>
+  <rect x="100" y="574" width="1800" height="18" fill="#d4c7b3"/>
+  <rect x="170" y="556" width="1660" height="18" fill="#dfd3c1"/>
+  <rect x="250" y="540" width="1500" height="16" fill="#e9e0d1"/>
+  <rect x="340" y="526" width="1320" height="14" fill="#f2eadc"/>
+
+  <!-- end towers -->
+  <rect x="48" y="292" width="136" height="234" fill="url(#stone)"/>
+  <rect x="1816" y="292" width="136" height="234" fill="url(#stone)"/>
+  <rect x="36" y="280" width="160" height="16" fill="#f1e8da"/>
+  <rect x="1804" y="280" width="160" height="16" fill="#f1e8da"/>
+  <path d="M68 280c0-42 22-70 48-70s48 28 48 70z" fill="url(#dome)"/>
+  <path d="M1836 280c0-42 22-70 48-70s48 28 48 70z" fill="url(#dome)"/>
+  <rect x="108" y="204" width="16" height="12" fill="#f1e8da"/>
+  <rect x="1876" y="204" width="16" height="12" fill="#f1e8da"/>
+  <path d="M110 204c0-10 3-16 6-16s6 6 6 16z" fill="#faf4ea"/>
+  <path d="M1878 204c0-10 3-16 6-16s6 6 6 16z" fill="#faf4ea"/>
+
+  <!-- wings -->
+  <rect x="176" y="368" width="590" height="158" fill="url(#wing)"/>
+  <rect x="1234" y="368" width="590" height="158" fill="url(#wing)"/>
+  <rect x="164" y="352" width="614" height="18" fill="#f1e8da"/>
+  <rect x="1222" y="352" width="614" height="18" fill="#f1e8da"/>
+  <g fill="#f1e8da">
+    <rect x="180" y="344" width="8" height="8"/><rect x="208" y="344" width="8" height="8"/><rect x="236" y="344" width="8" height="8"/><rect x="264" y="344" width="8" height="8"/><rect x="292" y="344" width="8" height="8"/><rect x="320" y="344" width="8" height="8"/><rect x="348" y="344" width="8" height="8"/><rect x="376" y="344" width="8" height="8"/><rect x="404" y="344" width="8" height="8"/><rect x="432" y="344" width="8" height="8"/><rect x="460" y="344" width="8" height="8"/><rect x="488" y="344" width="8" height="8"/><rect x="516" y="344" width="8" height="8"/><rect x="544" y="344" width="8" height="8"/><rect x="572" y="344" width="8" height="8"/><rect x="600" y="344" width="8" height="8"/><rect x="628" y="344" width="8" height="8"/><rect x="656" y="344" width="8" height="8"/><rect x="684" y="344" width="8" height="8"/><rect x="712" y="344" width="8" height="8"/><rect x="740" y="344" width="8" height="8"/>
+    <rect x="1252" y="344" width="8" height="8"/><rect x="1280" y="344" width="8" height="8"/><rect x="1308" y="344" width="8" height="8"/><rect x="1336" y="344" width="8" height="8"/><rect x="1364" y="344" width="8" height="8"/><rect x="1392" y="344" width="8" height="8"/><rect x="1420" y="344" width="8" height="8"/><rect x="1448" y="344" width="8" height="8"/><rect x="1476" y="344" width="8" height="8"/><rect x="1504" y="344" width="8" height="8"/><rect x="1532" y="344" width="8" height="8"/><rect x="1560" y="344" width="8" height="8"/><rect x="1588" y="344" width="8" height="8"/><rect x="1616" y="344" width="8" height="8"/><rect x="1644" y="344" width="8" height="8"/><rect x="1672" y="344" width="8" height="8"/><rect x="1700" y="344" width="8" height="8"/><rect x="1728" y="344" width="8" height="8"/><rect x="1756" y="344" width="8" height="8"/><rect x="1784" y="344" width="8" height="8"/><rect x="1812" y="344" width="8" height="8"/>
+  </g>
+
+  <!-- wing windows -->
+  <g fill="#7a7166">
+    <rect x="200" y="388" width="22" height="30" rx="2"/>
+    <rect x="252" y="388" width="22" height="30" rx="2"/>
+    <rect x="304" y="388" width="22" height="30" rx="2"/>
+    <rect x="356" y="388" width="22" height="30" rx="2"/>
+    <rect x="408" y="388" width="22" height="30" rx="2"/>
+    <rect x="460" y="388" width="22" height="30" rx="2"/>
+    <rect x="512" y="388" width="22" height="30" rx="2"/>
+    <rect x="564" y="388" width="22" height="30" rx="2"/>
+    <rect x="616" y="388" width="22" height="30" rx="2"/>
+    <rect x="668" y="388" width="22" height="30" rx="2"/>
+    <rect x="1310" y="388" width="22" height="30" rx="2"/>
+    <rect x="1362" y="388" width="22" height="30" rx="2"/>
+    <rect x="1414" y="388" width="22" height="30" rx="2"/>
+    <rect x="1466" y="388" width="22" height="30" rx="2"/>
+    <rect x="1518" y="388" width="22" height="30" rx="2"/>
+    <rect x="1570" y="388" width="22" height="30" rx="2"/>
+    <rect x="1622" y="388" width="22" height="30" rx="2"/>
+    <rect x="1674" y="388" width="22" height="30" rx="2"/>
+    <rect x="1726" y="388" width="22" height="30" rx="2"/>
+    <rect x="1778" y="388" width="22" height="30" rx="2"/>
+  </g>
+  <g fill="#655e54">
+    <path d="M196 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M252 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M308 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M364 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M420 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M476 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M532 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M588 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M644 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1308 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1364 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1420 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1476 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1532 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1588 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1644 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1700 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+    <path d="M1756 526v-52c0-16 12-28 24-28s24 12 24 28v52z"/>
+  </g>
+
+  <!-- tower windows -->
+  <rect x="82" y="328" width="22" height="30" rx="2" fill="#655e54"/>
+  <rect x="118" y="328" width="22" height="30" rx="2" fill="#655e54"/>
+  <path d="M84 526v-88c0-18 14-32 28-32s28 14 28 32v88z" fill="#655e54"/>
+  <rect x="1860" y="328" width="22" height="30" rx="2" fill="#655e54"/>
+  <rect x="1896" y="328" width="22" height="30" rx="2" fill="#655e54"/>
+  <path d="M1860 526v-88c0-18 14-32 28-32s28 14 28 32v88z" fill="#655e54"/>
+
+  <!-- center pavilion -->
+  <rect x="742" y="214" width="516" height="312" fill="url(#stone)"/>
+  <rect x="722" y="198" width="556" height="20" fill="#f4ecdf"/>
+
+  <!-- pavilion domes -->
+  <path d="M768 198c0-38 22-62 46-62s46 24 46 62z" fill="url(#dome)"/>
+  <path d="M1140 198c0-38 22-62 46-62s46 24 46 62z" fill="url(#dome)"/>
+  <rect x="806" y="128" width="16" height="12" fill="#f4ecdf"/>
+  <rect x="1178" y="128" width="16" height="12" fill="#f4ecdf"/>
+  <path d="M808 128c0-8 3-13 6-13s6 5 6 13z" fill="#faf4ea"/>
+  <path d="M1180 128c0-8 3-13 6-13s6 5 6 13z" fill="#faf4ea"/>
+
+  <!-- portico -->
+  <rect x="788" y="250" width="424" height="276" fill="#474139"/>
+  <rect x="774" y="234" width="452" height="20" fill="#e7dccb"/>
+  <g fill="#f6efe3">
+    <rect x="806" y="268" width="32" height="258" rx="4"/>
+    <rect x="854" y="268" width="32" height="258" rx="4"/>
+    <rect x="902" y="268" width="32" height="258" rx="4"/>
+    <rect x="950" y="268" width="32" height="258" rx="4"/>
+    <rect x="998" y="268" width="32" height="258" rx="4"/>
+    <rect x="1046" y="268" width="32" height="258" rx="4"/>
+    <rect x="1094" y="268" width="32" height="258" rx="4"/>
+    <rect x="1142" y="268" width="32" height="258" rx="4"/>
+  </g>
+  <rect x="808" y="376" width="384" height="12" fill="#cfc2ad"/>
+
+  <!-- drum -->
+  <rect x="888" y="168" width="224" height="46" rx="6" fill="#e8decd"/>
+  <ellipse cx="1000" cy="168" rx="112" ry="16" fill="#efe6d6"/>
+
+  <!-- main dome -->
+  <path d="M872 178
+           C848 128 868 78 1000 52
+           C1132 78 1152 128 1128 178
+           C1100 210 900 210 872 178Z" fill="url(#dome)"/>
+
+  <!-- upper dome -->
+  <path d="M946 62
+           C946 30 970 14 1000 14
+           C1030 14 1054 30 1054 62
+           C1036 78 964 78 946 62Z" fill="url(#dome)"/>
+
+  <!-- finial and flag -->
+  <rect x="994" y="10" width="12" height="12" fill="#f4ecdf"/>
+  <path d="M1000 10V2" stroke="#d5c7b2" stroke-width="2.5"/>
+  <rect x="1002" y="2" width="34" height="7" fill="#ff9933"/>
+  <rect x="1002" y="9" width="34" height="7" fill="#f7f4ee"/>
+  <rect x="1002" y="16" width="34" height="7" fill="#138808"/>
+</svg>

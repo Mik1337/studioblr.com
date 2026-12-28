@@ -58,43 +58,50 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     max-width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: fn.toVw(40) fn.toVw(66) fn.toVw(80);
-
-    @include mx.mobile {
-      padding: fn.toVw(24) fn.toVw(20) fn.toVw(48);
-    }
   }
 
   .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: fn.toVw(16) fn.toVw(32);
-    margin-bottom: fn.toVw(56);
+    width: 100%;
+    padding: fn.toVw(28) fn.toVw(66);
+    color: #fef9e6;
+    background: var(--hero-gradient);
 
     @include mx.mobile {
-      margin-bottom: fn.toVw(40);
+      padding: fn.toVw(20);
     }
   }
 
   .home {
     font-weight: 500;
     letter-spacing: -0.03em;
+    color: #fef9e6;
   }
 
   .nav {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: fn.toVw(20) fn.toVw(28);
+
+    @include mx.mobile {
+      width: 100%;
+    }
   }
 
   .link {
     @include mx.text-underline;
-    color: var(--color-gray);
+    color: rgb(254 249 230 / 0.9);
 
     &.current {
-      color: var(--color-text);
+      color: #fef9e6;
     }
   }
 
@@ -102,9 +109,14 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     width: 100%;
     max-width: fn.toVw(672);
     min-width: 0;
+    padding: fn.toVw(56) fn.toVw(66) fn.toVw(80);
 
     &.wide {
       max-width: fn.toVw(760);
+    }
+
+    @include mx.mobile {
+      padding: fn.toVw(40) fn.toVw(20) fn.toVw(48);
     }
   }
 
@@ -113,15 +125,17 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     font-weight: 400;
     text-transform: none;
     text-wrap: balance;
+    scroll-margin-top: fn.toVw(96);
 
     @include mx.mobile {
       margin-bottom: fn.toVw(32);
+      scroll-margin-top: fn.toVw(88);
     }
   }
 
   .home:focus-visible,
   .link:focus-visible {
-    outline: fn.toVw(2) solid var(--color-primary);
+    outline: fn.toVw(2) solid #fef9e6;
     outline-offset: fn.toVw(4);
   }
 </style>

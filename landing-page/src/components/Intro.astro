@@ -63,7 +63,7 @@ import Dashboard from "./dashboard.astro";
         data-label="Apps"
         data-note="Product apps and interfaces, from the first screen to the flows people actually use."
       >
-        <Apps angle={0} />
+        <Apps />
       </div>
       <div
         class="chip-face"
@@ -207,8 +207,9 @@ import Dashboard from "./dashboard.astro";
 
     z-index: 40;
     background: rgb(255 255 255 / 0.42);
+    // Unprefixed only: the production CSS minify drops this when the
+    // -webkit- prefix is also written, and Chrome then paints no blur.
     backdrop-filter: blur(fn.toVw(16));
-    -webkit-backdrop-filter: blur(fn.toVw(16));
     pointer-events: none;
 
     &[hidden] {
@@ -239,6 +240,8 @@ import Dashboard from "./dashboard.astro";
     }
 
     @include mx.desktop {
+      top: auto;
+      bottom: 0;
       width: min(fn.toVw(1120), calc(100vw - fn.toVw(96)));
       padding: fn.toVw(16) fn.toVw(28) fn.toVw(16);
       background: transparent;
@@ -458,10 +461,9 @@ import Dashboard from "./dashboard.astro";
     height: 100%;
 
     @include mx.mobile {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: fn.toVw(40);
-      row-gap: fn.toVw(4);
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: fn.toVw(20);
       max-width: fn.toVw(352);
       height: auto;
     }
@@ -476,24 +478,20 @@ import Dashboard from "./dashboard.astro";
     justify-content: center;
 
     @include mx.mobile {
-      display: contents;
+      flex-direction: column;
+      gap: fn.toVw(8);
 
       > p {
         margin: 0;
-        justify-self: end;
-        align-self: center;
         font-size: fn.toVw(20);
         line-height: 1.1;
         letter-spacing: -0.02em;
+        text-align: center;
         white-space: nowrap;
       }
 
-      > .chip {
-        justify-self: start;
-      }
-
       @for $n from 1 through 3 {
-        &:nth-child(#{$n}) > :global(*) {
+        &:nth-child(#{$n}) {
           @include mx.rise($n - 1);
         }
       }
@@ -684,24 +682,20 @@ import Dashboard from "./dashboard.astro";
       refreshFancy();
     };
 
+    const isDesktop = () => window.innerWidth >= 768;
+
     const placeNote = (chip) => {
       if (!note) return;
       const height = note.offsetHeight || 0;
-      if (window.innerWidth >= 768) {
-        const lineRect = line.getBoundingClientRect();
-        const footerTop =
-          document.querySelector("footer")?.getBoundingClientRect().top ??
-          window.innerHeight;
-        const floor = Math.min(window.innerHeight - 24, footerTop - 12);
-        let top = lineRect.bottom + 20;
-        if (top + height > floor) {
-          top = Math.max(16, floor - height);
-        }
+      if (isDesktop()) {
+        const width = note.offsetWidth || 0;
         gsap.set(note, {
-          left: window.innerWidth / 2,
-          top,
-          xPercent: -50,
+          left: Math.round((window.innerWidth - width) / 2),
+          top: "auto",
+          bottom: 0,
+          x: 0,
           y: 0,
+          xPercent: 0,
         });
         return;
       }
@@ -714,7 +708,7 @@ import Dashboard from "./dashboard.astro";
       let top = rect.bottom + 12;
       const maxTop = window.innerHeight - height - 12;
       if (top > maxTop) top = Math.max(12, maxTop);
-      gsap.set(note, { left, top, xPercent: -50, y: 0 });
+      gsap.set(note, { left, top, bottom: "auto", xPercent: -50, y: 0 });
     };
 
     const hideFocus = (immediate = false) => {
@@ -747,9 +741,10 @@ import Dashboard from "./dashboard.astro";
       note.hidden = false;
       placeNote(chip);
       gsap.killTweensOf([scrim, note]);
+      const xPercent = isDesktop() ? 0 : -50;
       if (alreadyOpen || reduceMotion()) {
         gsap.set(scrim, { autoAlpha: 1 });
-        gsap.set(note, { autoAlpha: 1, xPercent: -50, y: 0 });
+        gsap.set(note, { autoAlpha: 1, xPercent, y: 0 });
         return;
       }
       gsap.fromTo(
@@ -759,8 +754,8 @@ import Dashboard from "./dashboard.astro";
       );
       gsap.fromTo(
         note,
-        { autoAlpha: 0, xPercent: -50, y: 10 },
-        { autoAlpha: 1, xPercent: -50, y: 0, duration: 0.32, ease: spatial },
+        { autoAlpha: 0, xPercent, y: 10 },
+        { autoAlpha: 1, xPercent, y: 0, duration: 0.32, ease: spatial },
       );
     };
 

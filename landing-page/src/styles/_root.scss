@@ -6,11 +6,26 @@
   --vw: 1440;
   --multiplier: 100vw;
 
+  @include mx.desktop {
+    // Tablets and small laptops keep the 1440 design sizes instead of shrinking.
+    --multiplier: max(100vw, 1440px);
+  }
+
   @include mx.mobile {
     --vw: 375;
+    // Phones scale with the viewport; large phones and small tablets shouldn't
+    // blow the 375 design up toward double size.
+    --multiplier: min(100vw, 480px);
   }
 
   @each $name, $value in meta.module-variables("variables") {
     --#{$name}: #{$value};
   }
+
+  --hero-gradient: radial-gradient(
+    92.46% 198.73% at 12.85% 100%,
+    #085c00 0%,
+    #003c5c 50%,
+    #ad361b 100%
+  );
 }

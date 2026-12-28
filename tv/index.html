@@ -7,25 +7,88 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <title>Studio BLR TV – Watch live TV from around the world</title>
-    <meta name="description" content="Flip through free live TV channels from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch." />
+    <link rel="manifest" href="/world-tv.webmanifest" />
+    <meta name="application-name" content="World TV" />
+    <meta name="apple-mobile-web-app-title" content="World TV" />
+    <meta name="author" content="Studio BLR" />
+    <title>World TV by Studio BLR – Watch live TV from around the world</title>
+    <meta
+      name="description"
+      content="World TV by Studio BLR: flip through free live TV from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch."
+    />
     <link rel="canonical" href="https://tv.studioblr.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tv.studioblr.com/" />
-    <meta property="og:site_name" content="Studio BLR TV" />
-    <meta property="og:title" content="Studio BLR TV – Watch live TV from around the world" />
-    <meta property="og:description" content="Flip through free live TV channels from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch." />
+    <meta property="og:site_name" content="World TV" />
+    <meta
+      property="og:title"
+      content="World TV by Studio BLR – Watch live TV from around the world"
+    />
+    <meta
+      property="og:description"
+      content="World TV by Studio BLR: flip through free live TV from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch."
+    />
     <meta property="og:image" content="https://tv.studioblr.com/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Studio BLR TV — Travel the world from the comfort of your couch" />
+    <meta
+      property="og:image:alt"
+      content="World TV by Studio BLR — Travel the world from the comfort of your couch"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Studio BLR TV – Watch live TV from around the world" />
-    <meta name="twitter:description" content="Flip through free live TV channels from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch." />
+    <meta
+      name="twitter:title"
+      content="World TV by Studio BLR – Watch live TV from around the world"
+    />
+    <meta
+      name="twitter:description"
+      content="World TV by Studio BLR: flip through free live TV from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch."
+    />
     <meta name="twitter:image" content="https://tv.studioblr.com/og.png" />
-    <meta name="twitter:image:alt" content="Studio BLR TV — Travel the world from the comfort of your couch" />
+    <meta
+      name="twitter:image:alt"
+      content="World TV by Studio BLR — Travel the world from the comfort of your couch"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://tv.studioblr.com/#website",
+            "name": "World TV",
+            "alternateName": "World TV by Studio BLR",
+            "url": "https://tv.studioblr.com/",
+            "publisher": { "@id": "https://studioblr.com/#organization" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://tv.studioblr.com/#app",
+            "name": "World TV",
+            "alternateName": "World TV by Studio BLR",
+            "url": "https://tv.studioblr.com/",
+            "description": "World TV by Studio BLR: flip through free live TV from the USA, UK, Japan, India and 67+ more countries on a retro CRT, from the comfort of your couch.",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "image": "https://tv.studioblr.com/og.png",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "publisher": { "@id": "https://studioblr.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://studioblr.com/#organization",
+            "name": "Studio BLR",
+            "url": "https://studioblr.com/"
+          }
+        ]
+      }
+    </script>
     <!-- public/_headers allows this script by its sha256; update the hash there when editing it. -->
     <script>
       // Light the room before first paint: the lamp's last state if the
@@ -41,11 +104,16 @@
         document.documentElement.dataset.room = dark ? "dark" : "light";
       })();
     </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MFWVJQ4M"></script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-MFWVJQ4M"
+    ></script>
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
     </script>
   </head>
   <body>

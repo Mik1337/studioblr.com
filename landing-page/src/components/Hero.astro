@@ -3,12 +3,31 @@ import { Image } from "astro:assets";
 import Intro from "./Intro.astro";
 import Clients from "./Clients.astro";
 import cover from "../assets/vidhanasoudha.png";
-import logo from "../assets/studioblr.svg";
+import logo from "../assets/studioblr-b.svg";
 ---
 
 <div id="container">
   <main class="main">
     <div class="cover">
+      <nav class="nav" aria-label="Site">
+        <a class="link" href="/work">
+          work
+        </a>
+        <a class="link" href="/blog">
+          thoughts in writing
+        </a>
+        <a class="link" href="/gear">
+          my gear
+        </a>
+        <a
+          class="link"
+          href="https://wa.me/message/3HRHSASR2NPIG1"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Contact me
+        </a>
+      </nav>
       <Image
         src={cover}
         alt=""
@@ -27,25 +46,6 @@ import logo from "../assets/studioblr.svg";
       <Clients />
     </div>
   </main>
-  <footer class="footer">
-    <a class="link" href="/work">
-      work
-    </a>
-    <a class="link" href="/blog">
-      thoughts in writing
-    </a>
-    <a class="link" href="/gear">
-      my gear
-    </a>
-    <a
-      class="link"
-      href="https://wa.me/message/3HRHSASR2NPIG1"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Contact me
-    </a>
-  </footer>
 </div>
 
 <style lang="scss">
@@ -147,18 +147,62 @@ import logo from "../assets/studioblr.svg";
     }
   }
 
-  .footer {
+  .nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     width: 100%;
-    max-width: 100%;
-    gap: fn.toVw(28);
-    padding: fn.toVw(40) 0;
+    gap: fn.toVw(12) fn.toVw(28);
+    padding: fn.toVw(28) fn.toVw(40) 0;
+    color: #fef9e6;
 
     @include mx.mobile {
-      gap: fn.toVw(20) fn.toVw(24);
-      padding: fn.toVw(40) fn.toVw(20) fn.toVw(48);
+      gap: fn.toVw(8) fn.toVw(20);
+      padding: fn.toVw(16) fn.toVw(16) 0;
+    }
+  }
+
+  .nav .link {
+    @include mx.text-underline(#fef9e6);
+    padding: fn.toVw(8) 0;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition:
+      transform 100ms ease-out,
+      opacity 160ms ease-out;
+
+    @include mx.mobile {
+      padding: fn.toVw(12) 0;
+    }
+
+    &:hover {
+      opacity: 0.82;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: fn.toVw(2) solid #fef9e6;
+      outline-offset: fn.toVw(4);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 160ms ease-out;
+
+      &:active {
+        transform: none;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      color: #fff;
     }
   }
 

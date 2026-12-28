@@ -7,8 +7,11 @@ is the only route.
 ## Layout
 
 [`App.tsx`](../../tv/src/App.tsx) draws a room: a wall and floor, a lamp that
-switches between light and dark, a wall map, the TV on a stage, the TV Guide,
-and the remote in a side panel.
+switches between light and dark, a mug of coffee that links to
+[buymeacoffee.com/miksan](https://buymeacoffee.com/miksan), a wall map, the TV
+on a stage, the TV Guide, and the remote in a side panel. The mug sits on
+the floor beside the set; on a portrait phone it moves onto the CRT and is
+left out of the flatscreen and of wider or landscape rooms.
 
 ```text
 <TvProvider>                      lib/tv-context.tsx: country, lineup, channel, highlight
@@ -16,19 +19,20 @@ and the remote in a side panel.
     wall / floor / light / grain  decorative layers
     <WorldClock/>                 components/WorldClock.tsx: map, day/night, local time
     <Lamp/>                       room light switch (data-room="light" | "dark")
+    <Coffee/>                     components/Coffee.tsx: mug linking to buymeacoffee.com/miksan
     <TV/>                         components/Tv.tsx: the set and the player
     <TvGuide/>                    components/TvGuide.tsx: ⌘K search, dialog or sheet
     <SidePanel/>                  components/SidePanel.tsx: holds <Remote/>
 ```
 
-| Module | Role |
-| --- | --- |
-| [`lib/tv-context.tsx`](../../tv/src/lib/tv-context.tsx) | What's on air: country, lineup, channel, and what the remote and guide highlight |
-| [`lib/tv-store.ts`](../../tv/src/lib/tv-store.ts) | The set's own state: power, sound, volume, which set, guide open, fullscreen |
-| [`lib/channels.ts`](../../tv/src/lib/channels.ts) | Channel type, catalog and API fetches, report beacons, country helpers |
-| [`lib/url-state.ts`](../../tv/src/lib/url-state.ts) | Reading and writing the query string |
-| [`lib/crt-sound.ts`](../../tv/src/lib/crt-sound.ts) | Procedural Web Audio sound effects |
-| [`lib/use-is-mobile.ts`](../../tv/src/lib/use-is-mobile.ts) | `(max-width: 820px)` media query hook |
+| Module                                                      | Role                                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`lib/tv-context.tsx`](../../tv/src/lib/tv-context.tsx)     | What's on air: country, lineup, channel, and what the remote and guide highlight |
+| [`lib/tv-store.ts`](../../tv/src/lib/tv-store.ts)           | The set's own state: power, sound, volume, which set, guide open, fullscreen     |
+| [`lib/channels.ts`](../../tv/src/lib/channels.ts)           | Channel type, catalog and API fetches, report beacons, country helpers           |
+| [`lib/url-state.ts`](../../tv/src/lib/url-state.ts)         | Reading and writing the query string                                             |
+| [`lib/crt-sound.ts`](../../tv/src/lib/crt-sound.ts)         | Procedural Web Audio sound effects                                               |
+| [`lib/use-is-mobile.ts`](../../tv/src/lib/use-is-mobile.ts) | `(max-width: 820px)` media query hook                                            |
 
 ## State: two stores, split by job
 
@@ -40,10 +44,13 @@ set, the remote, the guide and the map can't disagree.
 
 ```ts
 type State = {
-  catalog: CatalogCountry[];                  // from /channels/index.json
-  country: string;                            // selected country: its lineup is what CH+/CH− step through
-  stations: { state: "loading" } | { state: "ready"; channels } | { state: "error"; message };
-  channel: Channel | null;                    // on air
+  catalog: CatalogCountry[]; // from /channels/index.json
+  country: string; // selected country: its lineup is what CH+/CH− step through
+  stations:
+    | { state: "loading" }
+    | { state: "ready"; channels }
+    | { state: "error"; message };
+  channel: Channel | null; // on air
   browsing: { view: "countries" | "channels"; id: string | null }; // shared highlight
 };
 ```
@@ -54,12 +61,12 @@ map follows `focusCountry`.
 
 Actions:
 
-| Action | What it does |
-| --- | --- |
-| `selectCountry(code, { channelId?, tuneIn? })` | Loads the country's lineup, then tunes `channelId` if given and present, otherwise its most watched channel (unless something from that country is already on) |
-| `tune(channel)` | Puts a channel on air; loads its country if different; updates the URL; moves the highlight; plays the channel-change click |
-| `step(delta)` | Next or previous channel in the lineup, wrapping around |
-| `browse(view, id?)` / `highlight(id)` | Moves the shared highlight |
+| Action                                         | What it does                                                                                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selectCountry(code, { channelId?, tuneIn? })` | Loads the country's lineup, then tunes `channelId` if given and present, otherwise its first catalog channel (unless something from that country is already on) |
+| `tune(channel)`                                | Puts a channel on air; loads its country if different; updates the URL; moves the highlight; plays the channel-change click                                    |
+| `step(delta)`                                  | Next or previous channel in the lineup, wrapping around                                                                                                        |
+| `browse(view, id?)` / `highlight(id)`          | Moves the shared highlight                                                                                                                                     |
 
 Actions are created once and read and write through a `live` ref rather than
 closed-over state, so a chain of actions in one event (select a country, then
@@ -80,18 +87,16 @@ late response is ignored.
 #### Loading a country
 
 `fetchCountryChannels()` in [`channels.ts`](../../tv/src/lib/channels.ts)
-fetches the catalog file and `/api/ratings` in parallel, then:
+loads the catalog file in catalog order and stamps each channel with
+`country` and `source: "iptv-org"`. The same load also fetches
+`/api/ratings` so the Guide's Popular pill can rank that country's channels
+by watch minutes and hide streams that keep failing to play.
 
-1. Drops channels in `ratings.failing`.
-2. Sorts by `ratings.minutes` (most watched first), with catalog order as the
-   tiebreak.
-3. Stamps each with `country` and `source: "iptv-org"`.
+If the ratings request fails the lineup still loads. A 404 for the country
+file gives an empty lineup.
 
-If the ratings request fails the lineup still loads, just in catalog order. A
-404 for the country file gives an empty lineup.
-
-Channel numbers (`CH 07` on the on-screen display) are simply the 1-based
-position in this sorted lineup, so they change as popularity changes.
+Channel numbers (`CH 07` on the on-screen display) are the 1-based position
+in this catalog lineup, so they stay put as popularity changes.
 
 ### `tv-store`: the set itself
 
@@ -100,17 +105,17 @@ position in this sorted lineup, so they change as popularity changes.
 components with `useStore`. It holds state that belongs to the hardware rather
 than the broadcast:
 
-| Atom | Persisted as | Notes |
-| --- | --- | --- |
-| `$power` | — | Power off pauses video and exits fullscreen |
-| `$sound` | `tv:sound` | `"on"`/`"off"`; also gates sound effects |
-| `$volume` | `tv:volume` | 0–1 in 16 steps, default 12/16 |
-| `$muted` | — | Computed: sound off or volume 0 |
-| `$tvSet` | `tv:set`, `?tv=` | `"console"` (CRT), `"flat"`, `"classic"` (not in the roster) |
-| `$hd` | — | Computed: the flatscreen is the "HD" set |
-| `$guideOpen` | — | TV Guide open |
-| `$interacted` | — | First pointer or key press; unlocks audio |
-| `$volumeTouched` | — | Bumped per volume press to show the volume HUD |
+| Atom             | Persisted as     | Notes                                                        |
+| ---------------- | ---------------- | ------------------------------------------------------------ |
+| `$power`         | —                | Power off pauses video and exits fullscreen                  |
+| `$sound`         | `tv:sound`       | `"on"`/`"off"`; also gates sound effects                     |
+| `$volume`        | `tv:volume`      | 0–1 in 16 steps, default 12/16                               |
+| `$muted`         | —                | Computed: sound off or volume 0                              |
+| `$tvSet`         | `tv:set`, `?tv=` | `"console"` (CRT), `"flat"`, `"classic"` (not in the roster) |
+| `$hd`            | —                | Computed: the flatscreen is the "HD" set                     |
+| `$guideOpen`     | —                | TV Guide open                                                |
+| `$interacted`    | —                | First pointer or key press; unlocks audio                    |
+| `$volumeTouched` | —                | Bumped per volume press to show the volume HUD               |
 
 `initClient()` runs once and restores preferences, migrates the old `tv:hd`
 key into the flatscreen set, and mirrors the set onto
@@ -126,12 +131,12 @@ muted turns sound back on, as on a Mac.
 [`url-state.ts`](../../tv/src/lib/url-state.ts). The URL is updated with
 `history.replaceState`, so changing channels never adds history entries.
 
-| Param | Example | Meaning |
-| --- | --- | --- |
-| `country` | `?country=JP` | Starting country (case-insensitive) |
-| `channel` | `&channel=NHKGeneral.jp@Tokyo` | Starting channel id, if it's in that country's lineup |
-| `url` | `?url=https://…/live.m3u8` | Play any http(s) stream as a custom channel (named after its hostname) |
-| `tv` | `&tv=crt` / `flat` / `classic` | Which set to show (`console` and `flatscreen` also accepted) |
+| Param     | Example                        | Meaning                                                                |
+| --------- | ------------------------------ | ---------------------------------------------------------------------- |
+| `country` | `?country=JP`                  | Starting country (case-insensitive)                                    |
+| `channel` | `&channel=NHKGeneral.jp@Tokyo` | Starting channel id, if it's in that country's lineup                  |
+| `url`     | `?url=https://…/live.m3u8`     | Play any http(s) stream as a custom channel (named after its hostname) |
+| `tv`      | `&tv=crt` / `flat` / `classic` | Which set to show (`console` and `flatscreen` also accepted)           |
 
 ## The TV sets
 
@@ -154,8 +159,9 @@ filter is **currently inert**: its `size` state starts at `{ w: 0, h: 0 }` and
 is never updated, so `ready` is always false and the filter isn't applied.
 
 The on-screen display (`CH 07  Channel Name`, or `EXT` for a `?url=` channel)
-shows for 3.5 s after each channel change or power toggle. The volume HUD shows
-for 1.4 s after each volume press.
+shows for 3.5 s after each channel change or power toggle. When a stream never
+starts, **No signal** holds in the centre for 4 seconds, then bounces around
+the glass. The volume HUD shows for 1.4 s after each volume press.
 
 The player itself (`TvVideo`) is documented in
 [Streaming and playback](streaming.md).
@@ -186,12 +192,26 @@ TV Guide.
 channels.
 
 - Toggle with **⌘K / Ctrl K** or the Guide key; Escape closes it on desktop.
-- Searching matches channel name, quality, category and labels. With a query
-  it also offers TV sets and up to 6 other countries.
-- Category chips show the country's top 10 categories.
+- An empty search shows the selected country's lineup. The **Popular** pill
+  next to **All** switches that list to most watched first. A query matches
+  channel name, country, category, quality and labels across the whole catalog, and
+  still offers TV sets and up to 6 countries whose names match. Every word in
+  the query has to match, so `USA News` finds news channels from the United
+  States. Common country aliases such as USA, UK and UAE work too.
+- The country rail narrows to countries whose name matches, or that have a
+  matching channel. Until a country is clicked, the channel pane lists
+  worldwide matches. A country-name query still shows that country row, then
+  its channels. Clicking a country keeps the query and filters that country's
+  lineup.
+- Changing country in the Guide loads that country's channels and leaves the
+  channel on air alone. Picking a channel is what tunes the set.
+- Category chips show the top 10 categories in the list currently on screen,
+  and filter that list.
 - Arrow keys move through results; Enter picks one.
 - Desktop shows a dialog; mobile shows a vaul sheet with tabs for the remote's
   two lists, each with its own search.
+- The footer carries a quiet note linking to
+  [buymeacoffee.com/miksan](https://buymeacoffee.com/miksan).
 
 ## World map
 
@@ -215,13 +235,13 @@ classroom wall map with `d3-geo` and `world-atlas` TopoJSON:
 with the Web Audio API; there are no audio files. It models a PAL set on
 Indian 50 Hz mains:
 
-| Effect | Built from |
-| --- | --- |
-| Power on | Switch click, then a degauss: a 50 Hz sawtooth hum through a falling low-pass, a wobbling "bwang", and random warm-up creaks over the next 7 s |
-| Power off | Switch click |
-| Channel change | Relay tick (band-passed noise) |
-| Volume step | Tick whose pitch and level rise with the volume |
-| Wheel detent, lamp | Ticks and clicks |
+| Effect             | Built from                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Power on           | Switch click, then a degauss: a 50 Hz sawtooth hum through a falling low-pass, a wobbling "bwang", and random warm-up creaks over the next 7 s |
+| Power off          | Switch click                                                                                                                                   |
+| Channel change     | Relay tick (band-passed noise)                                                                                                                 |
+| Volume step        | Tick whose pitch and level rise with the volume                                                                                                |
+| Wheel detent, lamp | Ticks and clicks                                                                                                                               |
 
 Effects play only when sound is on and `prefers-reduced-motion` isn't set.
 `silence()` stops anything scheduled when sound is turned off or the TV
@@ -233,13 +253,13 @@ Handled in `TV`. They're ignored while typing, while the guide is open, inside
 the remote's list, and when ⌘, Ctrl or Alt is held. Only the volume keys repeat
 when held.
 
-| Key | Action |
-| --- | --- |
-| `L` / `H` | Next / previous channel |
-| `K` / `J` | Volume up / down |
-| `M` | Mute |
-| `F` | Fullscreen |
-| `⌘K` / `Ctrl K` | TV Guide |
+| Key             | Action                  |
+| --------------- | ----------------------- |
+| `L` / `H`       | Next / previous channel |
+| `K` / `J`       | Volume up / down        |
+| `M`             | Mute                    |
+| `F`             | Fullscreen              |
+| `⌘K` / `Ctrl K` | TV Guide                |
 
 ## Room lighting
 

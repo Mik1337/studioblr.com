@@ -1,8 +1,23 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useStore } from "@nanostores/react";
 import { Drawer } from "vaul";
-import { Search, Tv, X } from "lucide-react";
-import { countryFlag, countryName, type CatalogCountry, type Channel } from "~/lib/channels";
+import { Coffee, Search, Tv, X } from "lucide-react";
+import {
+  channelMatchesQuery,
+  countryFlag,
+  countryMatchesQuery,
+  countryName,
+  fetchWorldChannels,
+  type CatalogCountry,
+  type Channel,
+} from "~/lib/channels";
+import { COFFEE_URL } from "./Coffee";
 import { useTv } from "~/lib/tv-context";
 import {
   $guideOpen,
@@ -21,18 +36,39 @@ type ResultItem =
   | { kind: "country"; country: CatalogCountry }
   | { kind: "set"; id: TvSetId; name: string };
 
-const formatCategory = (raw: string) => raw.charAt(0).toUpperCase() + raw.slice(1);
+type SearchScope = "world" | "country";
 
-const channelMeta = (channel: Channel) =>
-  [...(channel.categories ?? []).map(formatCategory), channel.quality]
+const formatCategory = (raw: string) =>
+  raw.charAt(0).toUpperCase() + raw.slice(1);
+
+const channelMeta = (channel: Channel, worldwide: boolean) =>
+  [
+    worldwide && channel.country ? countryName(channel.country) : null,
+    ...(channel.categories ?? []).map(formatCategory),
+    channel.quality,
+  ]
     .filter(Boolean)
     .join(" · ");
+
+const topCategories = (channels: Channel[]) => {
+  const counts = new Map<string, number>();
+  for (const ch of channels) {
+    for (const cat of ch.categories ?? []) {
+      counts.set(cat, (counts.get(cat) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([name]) => name);
+};
 
 export default function TvGuide() {
   const {
     catalog,
     country,
     stations,
+    popular,
     channel: playing,
     browsing: highlight,
     browse,
@@ -52,8 +88,12 @@ export default function TvGuide() {
   // The phone's tabs are the remote's two lists, so they move together.
   const tab = highlight.view;
   const [category, setCategory] = useState<string | null>(null);
+  const [popularOn, setPopularOn] = useState(false);
+  const [scope, setScope] = useState<SearchScope>("country");
   const [active, setActive] = useState(0);
   const [isMac, setIsMac] = useState(true);
+  const [world, setWorld] = useState<Channel[] | null>(null);
+  const [worldError, setWorldError] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -63,7 +103,9 @@ export default function TvGuide() {
   useEffect(initClient, []);
 
   useEffect(() => {
-    setIsMac(/mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent));
+    setIsMac(
+      /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent),
+    );
   }, []);
 
   useEffect(() => {
@@ -88,79 +130,142 @@ export default function TvGuide() {
       setQuery("");
       setCountryQuery("");
       setCategory(null);
+      setPopularOn(false);
+      setScope("country");
       setActive(0);
     }
   }, [open, mobile]);
 
   useEffect(() => {
     setCategory(null);
+    setPopularOn(false);
     setActive(0);
   }, [country]);
 
-  const channels = stations.state === "ready" ? stations.channels : [];
+  useEffect(() => {
+    if (!open || catalog.length === 0 || world) return;
+    let cancelled = false;
+    setWorldError(false);
+    void fetchWorldChannels(catalog.map((entry) => entry.code))
+      .then((channels) => {
+        if (!cancelled) setWorld(channels);
+      })
+      .catch(() => {
+        if (!cancelled) setWorldError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, catalog, world]);
+
+  const catalogByCode = useMemo(() => {
+    const map = new Map<string, CatalogCountry>();
+    for (const entry of catalog) map.set(entry.code, entry);
+    return map;
+  }, [catalog]);
+
+  const lineup = stations.state === "ready" ? stations.channels : [];
   const q = query.trim().toLowerCase();
   const countryQ = (mobile ? countryQuery : query).trim().toLowerCase();
+  const worldwide = Boolean(q) && scope === "world";
+  const listed = popularOn && !worldwide ? popular : lineup;
+  const worldReady = world !== null;
 
-  const categories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const ch of channels) {
-      for (const cat of ch.categories ?? []) {
-        counts.set(cat, (counts.get(cat) ?? 0) + 1);
-      }
-    }
-    return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([name]) => name);
-  }, [channels]);
+  const countriesByCode = catalogByCode;
 
-  const matchingCountries = useMemo(() => {
-    if (!countryQ) return catalog;
-    return catalog.filter(
-      (c) => c.name.toLowerCase().includes(countryQ) || c.code.toLowerCase() === countryQ,
+  const channelHits = (channels: Channel[], query: string) =>
+    channels.filter((channel) =>
+      channelMatchesQuery(
+        channel,
+        query,
+        channel.country ? countriesByCode.get(channel.country) : undefined,
+      ),
     );
-  }, [catalog, countryQ]);
+
+  const railCountries = useMemo(() => {
+    if (!countryQ) return catalog;
+    const named = catalog.filter((entry) => countryMatchesQuery(entry, countryQ));
+    if (!world) return named;
+    const withHits = new Set(
+      channelHits(world, countryQ).map((channel) => channel.country),
+    );
+    return catalog.filter(
+      (entry) => countryMatchesQuery(entry, countryQ) || withHits.has(entry.code),
+    );
+  }, [catalog, countryQ, world, countriesByCode]);
+
+  const namedCountries = useMemo(() => {
+    if (!q) return [];
+    return catalog.filter((entry) => countryMatchesQuery(entry, q));
+  }, [catalog, q]);
+
+  const pool = useMemo(() => {
+    if (!q) return listed;
+    if (worldwide) return world ?? [];
+    if (stations.state === "ready" && country) return popularOn ? popular : lineup;
+    return (world ?? []).filter((channel) => channel.country === country);
+  }, [q, worldwide, world, listed, lineup, popular, popularOn, stations.state, country]);
+
+  const searchedChannels = useMemo(
+    () => (q ? channelHits(pool, q) : pool),
+    [pool, q, countriesByCode],
+  );
+
+  const categories = useMemo(
+    () => topCategories(searchedChannels),
+    [searchedChannels],
+  );
 
   const matchingChannels = useMemo(() => {
-    return channels
-      .map((channel, index) => ({ channel, index }))
-      .filter(({ channel }) => {
-        if (category && !channel.categories?.includes(category)) return false;
-        if (!q) return true;
-        if (channel.name.toLowerCase().includes(q)) return true;
-        if (channel.quality?.toLowerCase().includes(q)) return true;
-        if (channel.categories?.some((c) => c.toLowerCase().includes(q))) return true;
-        if (channel.labels?.some((l) => l.toLowerCase().includes(q))) return true;
-        return false;
+    const lineupIndex = new Map(lineup.map((channel, index) => [channel.id, index]));
+    const countryOrder = new Map<string, number>();
+    return searchedChannels
+      .filter((channel) => !category || channel.categories?.includes(category))
+      .map((channel, fallback) => {
+        const known = lineupIndex.get(channel.id);
+        if (known !== undefined && !worldwide) return { channel, index: known };
+        const next = countryOrder.get(channel.country ?? "") ?? 0;
+        countryOrder.set(channel.country ?? "", next + 1);
+        return { channel, index: worldwide ? fallback : next };
       });
-  }, [channels, category, q]);
+  }, [searchedChannels, category, lineup, worldwide]);
 
   const matchingSets = useMemo(() => {
     if (!q) return [];
-    return TV_SETS.filter((s) => s.name.toLowerCase().includes(q) || "tv set".includes(q));
+    return TV_SETS.filter(
+      (s) => s.name.toLowerCase().includes(q) || "tv set".includes(q),
+    );
   }, [q]);
 
   const results = useMemo<ResultItem[]>(() => {
     const items: ResultItem[] = [];
     if (q) {
-      for (const s of matchingSets) items.push({ kind: "set", id: s.id, name: s.name });
-      for (const c of matchingCountries.slice(0, 6)) {
-        if (c.code !== country) items.push({ kind: "country", country: c });
+      for (const s of matchingSets)
+        items.push({ kind: "set", id: s.id, name: s.name });
+      if (worldwide) {
+        for (const c of namedCountries.slice(0, 6)) {
+          if (c.code !== country) items.push({ kind: "country", country: c });
+        }
       }
     }
     for (const entry of matchingChannels) {
-      items.push({ kind: "channel", channel: entry.channel, index: entry.index });
+      items.push({
+        kind: "channel",
+        channel: entry.channel,
+        index: entry.index,
+      });
     }
     return items;
-  }, [q, matchingSets, matchingCountries, country, matchingChannels]);
+  }, [q, matchingSets, worldwide, namedCountries, matchingChannels, country]);
 
   useEffect(() => {
     setActive(0);
-  }, [q, category]);
+  }, [q, category, scope, popularOn]);
 
   // The row the remote has highlighted, or what's on air.
   const highlightedId =
-    highlight.id ?? (highlight.view === "channels" ? (playing?.id ?? null) : country);
+    highlight.id ??
+    (highlight.view === "channels" ? (playing?.id ?? null) : country);
   const isHighlighted = (item: ResultItem) =>
     item.kind === "channel"
       ? highlight.view === "channels" && item.channel.id === highlightedId
@@ -184,7 +289,8 @@ export default function TvGuide() {
       if (!row || !list) return;
       const rowBox = row.getBoundingClientRect();
       const listBox = list.getBoundingClientRect();
-      list.scrollTop += rowBox.top - listBox.top - (list.clientHeight - rowBox.height) / 2;
+      list.scrollTop +=
+        rowBox.top - listBox.top - (list.clientHeight - rowBox.height) / 2;
     });
     return () => cancelAnimationFrame(frame);
   }, [open, mobile, tab]);
@@ -196,7 +302,8 @@ export default function TvGuide() {
       const list = countryListRef.current;
       const row = list?.querySelector<HTMLElement>("[data-selected]");
       if (!list || !row) return;
-      list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+      list.scrollTop =
+        row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
     });
     return () => cancelAnimationFrame(frame);
   }, [open, mobile, country]);
@@ -209,13 +316,17 @@ export default function TvGuide() {
     else if (item?.kind === "country") browse("countries", item.country.code);
   };
 
+  const focusCountry = (code: string) => {
+    void selectCountry(code, { tuneIn: false });
+    if (q || countryQ) setScope("country");
+  };
+
   const activate = (item: ResultItem) => {
     if (item.kind === "channel") {
       tune(item.channel);
       setOpen(false);
     } else if (item.kind === "country") {
-      void selectCountry(item.country.code);
-      setQuery("");
+      focusCountry(item.country.code);
       inputRef.current?.focus();
     } else {
       setTvSet(item.id);
@@ -223,16 +334,20 @@ export default function TvGuide() {
     }
   };
 
+  const setChannelQuery = (value: string) => {
+    setQuery(value);
+    setScope(value.trim() ? "world" : "country");
+  };
+
   const pickCountry = (code: string) => {
     if (mobile) {
+      if (countryQuery && !query) setQuery(countryQuery);
       setCountryQuery("");
-      setQuery("");
       browse("channels");
-    } else {
-      if (highlight.view === "countries") browse("countries", code);
-      if (q) setQuery("");
+    } else if (highlight.view === "countries") {
+      browse("countries", code);
     }
-    void selectCountry(code);
+    focusCountry(code);
   };
 
   const onInputKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -249,19 +364,24 @@ export default function TvGuide() {
   };
 
   useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>("[data-active='true']");
+    const el = listRef.current?.querySelector<HTMLElement>(
+      "[data-active='true']",
+    );
     el?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const shortcut = isMac ? "⌘K" : "Ctrl K";
-
-  const countryRows = matchingCountries.map((c) => (
+  const searchingWorld = Boolean(q) && worldwide && !worldReady && !worldError;
+  const countryRows = railCountries.map((c) => (
     <button
       key={c.code}
       type="button"
       className={styles.countryRow}
       data-selected={c.code === country || undefined}
-      data-active={(highlight.view === "countries" && c.code === highlightedId) || undefined}
+      data-active={
+        (highlight.view === "countries" && c.code === highlightedId) ||
+        undefined
+      }
       onClick={() => pickCountry(c.code)}
     >
       <span className={styles.flag} aria-hidden="true">
@@ -272,23 +392,42 @@ export default function TvGuide() {
     </button>
   ));
 
-  const categoryPills = categories.length > 0 && (
+  const categoryPills = (
     <div className={styles.pills} role="group" aria-label="Filter by category">
       <button
         type="button"
         className={styles.pill}
-        data-selected={category === null || undefined}
-        onClick={() => setCategory(null)}
+        data-selected={(category === null && !popularOn) || undefined}
+        onClick={() => {
+          setCategory(null);
+          setPopularOn(false);
+        }}
       >
         All
       </button>
+      {!worldwide && (
+        <button
+          type="button"
+          className={styles.pill}
+          data-selected={popularOn || undefined}
+          onClick={() => {
+            setCategory(null);
+            setPopularOn(true);
+          }}
+        >
+          Popular
+        </button>
+      )}
       {categories.map((cat) => (
         <button
           key={cat}
           type="button"
           className={styles.pill}
           data-selected={category === cat || undefined}
-          onClick={() => setCategory(category === cat ? null : cat)}
+          onClick={() => {
+            setPopularOn(false);
+            setCategory(category === cat ? null : cat);
+          }}
         >
           {formatCategory(cat)}
         </button>
@@ -296,10 +435,17 @@ export default function TvGuide() {
     </div>
   );
 
-  const channelCount =
-    stations.state === "loading"
+  const channelCount = searchingWorld
+    ? "Scanning…"
+    : stations.state === "loading" && !q
       ? "Scanning…"
       : `${matchingChannels.length} ${matchingChannels.length === 1 ? "channel" : "channels"}`;
+
+  const paneTitle = worldwide
+    ? "World"
+    : country
+      ? `${countryFlag(country)} ${countryName(country)}`
+      : "Channels";
 
   const setPicker = (
     <div className={styles.setGroup} role="group" aria-label="TV set">
@@ -324,8 +470,22 @@ export default function TvGuide() {
     </div>
   );
 
-  const channelRow = (channel: Channel, index: number, rowProps: object = {}) => {
-    const meta = channelMeta(channel);
+  const coffeeNote = (
+    <p className={styles.coffeeNote}>
+      <Coffee aria-hidden="true" />
+      If this kept you company,{" "}
+      <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">
+        buy me a coffee
+      </a>
+    </p>
+  );
+
+  const channelRow = (
+    channel: Channel,
+    index: number,
+    rowProps: object = {},
+  ) => {
+    const meta = channelMeta(channel, worldwide);
     return (
       <button
         key={channel.id}
@@ -337,30 +497,39 @@ export default function TvGuide() {
         }}
         {...rowProps}
       >
-        <span className={styles.chNum}>{String(index + 1).padStart(2, "0")}</span>
+        <span className={styles.chNum}>
+          {String(index + 1).padStart(2, "0")}
+        </span>
         <span className={styles.rowMain}>
           <span className={styles.rowName}>{channel.name}</span>
           {meta && <span className={styles.rowMeta}>{meta}</span>}
         </span>
-        {channel.id === playing?.id && <span className={styles.live}>On air</span>}
+        {channel.id === playing?.id && (
+          <span className={styles.live}>On air</span>
+        )}
       </button>
     );
   };
 
-  const book = tvSet === "console" ? null : (
-    <button
-      type="button"
-      className={styles.book}
-      aria-label="Open TV Guide"
-      title="TV Guide"
-      onClick={() => setOpen(true)}
-    >
-      <span className={styles.bookCover} aria-hidden="true" />
-      <span className={styles.bookSpine} aria-hidden="true">
-        TV Guide
-      </span>
-    </button>
-  );
+  const book =
+    tvSet === "console" ? null : (
+      <button
+        type="button"
+        className={styles.book}
+        aria-label="Open TV Guide"
+        title="TV Guide"
+        onClick={() => setOpen(true)}
+      >
+        <span className={styles.bookCover} aria-hidden="true" />
+        <span className={styles.bookSpine} aria-hidden="true">
+          TV Guide
+        </span>
+      </button>
+    );
+
+  const emptyChannels = worldError
+    ? "Couldn't load channels."
+    : "No matching channels.";
 
   if (mobile) {
     const searchValue = tab === "countries" ? countryQuery : query;
@@ -404,13 +573,17 @@ export default function TvGuide() {
                   type="search"
                   className={styles.input}
                   value={searchValue}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={
+                  onChange={(e) =>
                     tab === "countries"
-                      ? "Search countries"
-                      : `Search ${country ? countryName(country) : ""} channels`
+                      ? setCountryQuery(e.target.value)
+                      : setChannelQuery(e.target.value)
                   }
-                  aria-label={tab === "countries" ? "Search countries" : "Search channels"}
+                  placeholder={
+                    tab === "countries" ? "Search countries" : "Search channels"
+                  }
+                  aria-label={
+                    tab === "countries" ? "Search countries" : "Search channels"
+                  }
                   autoComplete="off"
                   spellCheck={false}
                   enterKeyHint="search"
@@ -420,7 +593,11 @@ export default function TvGuide() {
                     type="button"
                     className={styles.clear}
                     aria-label="Clear search"
-                    onClick={() => setSearch("")}
+                    onClick={() =>
+                      tab === "countries"
+                        ? setCountryQuery("")
+                        : setChannelQuery("")
+                    }
                   >
                     <X aria-hidden="true" />
                   </button>
@@ -450,20 +627,23 @@ export default function TvGuide() {
                 >
                   <div className={styles.sheetChannelHeader}>
                     <p className={styles.currentCountry}>
-                      {country ? `${countryFlag(country)} ${countryName(country)}` : "Channels"}
-                      <span className={styles.channelCount}>{channelCount}</span>
+                      {paneTitle}
+                      <span className={styles.channelCount}>
+                        {channelCount}
+                      </span>
                     </p>
                     {categoryPills}
                   </div>
                   <div className={styles.sheetList} data-vaul-no-drag="">
-                    {stations.state === "loading" ? (
+                    {searchingWorld || (stations.state === "loading" && !q) ? (
                       <p className={styles.empty}>Scanning channels…</p>
                     ) : matchingChannels.length === 0 ? (
-                      <p className={styles.empty}>No matching channels.</p>
+                      <p className={styles.empty}>{emptyChannels}</p>
                     ) : (
                       matchingChannels.map(({ channel, index }) =>
                         channelRow(channel, index, {
-                          "data-active": channel.id === highlightedId || undefined,
+                          "data-active":
+                            channel.id === highlightedId || undefined,
                         }),
                       )
                     )}
@@ -471,7 +651,10 @@ export default function TvGuide() {
                 </div>
               )}
 
-              <footer className={styles.sheetFooter}>{setPicker}</footer>
+              <footer className={styles.sheetFooter}>
+                {setPicker}
+                {coffeeNote}
+              </footer>
             </Drawer.Content>
           </Drawer.Portal>
         </Drawer.Root>
@@ -491,7 +674,12 @@ export default function TvGuide() {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
-          <div className={styles.dialog} role="dialog" aria-modal="true" aria-label="TV Guide">
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="TV Guide"
+          >
             <div className={styles.searchBar}>
               <Search className={styles.searchIcon} aria-hidden="true" />
               <input
@@ -499,7 +687,7 @@ export default function TvGuide() {
                 type="search"
                 className={styles.input}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => setChannelQuery(e.target.value)}
                 onKeyDown={onInputKey}
                 placeholder="Search channels, countries, categories, quality, or TV set…"
                 aria-label="Search TV Guide"
@@ -512,7 +700,7 @@ export default function TvGuide() {
                   className={styles.clear}
                   aria-label="Clear search"
                   onClick={() => {
-                    setQuery("");
+                    setChannelQuery("");
                     inputRef.current?.focus();
                   }}
                 >
@@ -532,15 +720,17 @@ export default function TvGuide() {
             <div className={styles.body}>
               <aside className={styles.countries} aria-label="Countries">
                 <p className={styles.railTitle}>
-                  Countries <span>{matchingCountries.length}</span>
+                  Countries <span>{railCountries.length}</span>
                 </p>
-                <div ref={countryListRef} className={styles.countryList}>{countryRows}</div>
+                <div ref={countryListRef} className={styles.countryList}>
+                  {countryRows}
+                </div>
               </aside>
 
               <section className={styles.channels} aria-label="Channels">
                 <div className={styles.channelHeader}>
                   <p className={styles.currentCountry}>
-                    {country ? `${countryFlag(country)} ${countryName(country)}` : "Channels"}
+                    {paneTitle}
                     <span className={styles.channelCount}>{channelCount}</span>
                   </p>
                   {categoryPills}
@@ -552,10 +742,14 @@ export default function TvGuide() {
                   role="listbox"
                   aria-label="Guide results"
                 >
-                  {stations.state === "loading" && !q ? (
+                  {searchingWorld || (stations.state === "loading" && !q) ? (
                     <p className={styles.empty}>Scanning channels…</p>
                   ) : results.length === 0 ? (
-                    <p className={styles.empty}>No matching channels or countries.</p>
+                    <p className={styles.empty}>
+                      {worldError
+                        ? "Couldn't load channels."
+                        : "No matching channels or countries."}
+                    </p>
                   ) : (
                     results.map((item, idx) => {
                       const isActive = idx === active;
@@ -578,10 +772,16 @@ export default function TvGuide() {
                               <Tv aria-hidden="true" />
                             </span>
                             <span className={styles.rowMain}>
-                              <span className={styles.rowName}>{item.name} TV</span>
-                              <span className={styles.rowMeta}>Switch TV set</span>
+                              <span className={styles.rowName}>
+                                {item.name} TV
+                              </span>
+                              <span className={styles.rowMeta}>
+                                Switch TV set
+                              </span>
                             </span>
-                            {item.id === tvSet && <span className={styles.live}>Active</span>}
+                            {item.id === tvSet && (
+                              <span className={styles.live}>Active</span>
+                            )}
                           </button>
                         );
                       }
@@ -598,9 +798,12 @@ export default function TvGuide() {
                               {item.country.flag}
                             </span>
                             <span className={styles.rowMain}>
-                              <span className={styles.rowName}>{item.country.name}</span>
+                              <span className={styles.rowName}>
+                                {item.country.name}
+                              </span>
                               <span className={styles.rowMeta}>
-                                Switch country · {item.country.channels} channels
+                                Switch country · {item.country.channels}{" "}
+                                channels
                               </span>
                             </span>
                           </button>
@@ -615,6 +818,7 @@ export default function TvGuide() {
 
             <footer className={styles.footer}>
               {setPicker}
+              {coffeeNote}
               <p className={styles.hints} aria-hidden="true">
                 <span>
                   <kbd>↑</kbd>

@@ -178,7 +178,11 @@ const setup = [
   }
 
   .block {
-    scroll-margin-top: fn.toVw(32);
+    scroll-margin-top: fn.toVw(96);
+
+    @include mx.mobile {
+      scroll-margin-top: fn.toVw(88);
+    }
   }
 
   .block + .block {

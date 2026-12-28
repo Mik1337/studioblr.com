@@ -4,7 +4,7 @@
 a SQLite-backed Durable Object that stores two kinds of data for **one
 country**:
 
-- **Watch minutes** per channel per day, which order the lineup.
+- **Watch minutes** per channel per day, which order the Guide's Popular list.
 - **Stream failures** per channel per viewer, which hide channels that won't
   play.
 
@@ -163,8 +163,10 @@ async ratings(): Promise<{ minutes: Record<string, number>; failing: string[] }>
   window covers 8 calendar days: today plus the previous 7.
 - `failing`: ids in `hidden` whose `until` is still in the future.
 
-The app removes `failing` channels and sorts the rest by `minutes`, falling
-back to catalog order for ties (see [Frontend](frontend.md#loading-a-country)).
+The Guide's Popular list removes `failing` channels and sorts the rest by
+`minutes`, falling back to catalog order for ties (see
+[Frontend](frontend.md#loading-a-country)). The remote and CH+/CH− keep the
+catalog lineup.
 The Worker caches this response for 5 minutes per data center, so the object
 is rarely asked (see [Worker and HTTP API](worker-api.md#get-apiratingscountrycc)).
 

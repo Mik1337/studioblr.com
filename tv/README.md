@@ -1,6 +1,6 @@
 # @studioblr/tv
 
-Studio BLR TV (`tv.studioblr.com`) — a Vite + React app deployed as a Cloudflare Worker with Durable Object channel ratings.
+World TV by Studio BLR (`tv.studioblr.com`) — a Vite + React app deployed as a Cloudflare Worker with Durable Object channel ratings.
 
 ## Development
 

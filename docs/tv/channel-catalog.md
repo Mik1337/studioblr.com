@@ -80,8 +80,8 @@ Other details:
   already ISO 3166-1 alpha-2.
 
 Each country's list is sorted with geo-blocked channels last, then
-alphabetically. This order is the tiebreak the app uses for channels with
-equal watch minutes.
+alphabetically. This is the lineup order the set and remote use. The Guide's
+Popular list uses it as the tiebreak for channels with equal watch minutes.
 
 ## Output
 

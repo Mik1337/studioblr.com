@@ -65,16 +65,17 @@ type CatalogFile = {
   channels: Omit<Channel, "country" | "source">[];
 };
 
-type Ratings = { minutes: Record<string, number>; failing: string[] };
+export type Ratings = { minutes: Record<string, number>; failing: string[] };
 
 export async function fetchCatalogIndex(signal?: AbortSignal) {
   const response = await fetch("/channels/index.json", { signal });
-  if (!response.ok) throw new Error(`Catalog index failed (${response.status})`);
+  if (!response.ok)
+    throw new Error(`Catalog index failed (${response.status})`);
   const index: { countries: CatalogCountry[] } = await response.json();
   return index.countries;
 }
 
-async function fetchRatings(country: string, signal?: AbortSignal) {
+export async function fetchCountryRatings(country: string, signal?: AbortSignal) {
   try {
     const response = await fetch(`/api/ratings?country=${country}`, { signal });
     if (response.ok) return (await response.json()) as Ratings;
@@ -85,28 +86,130 @@ async function fetchRatings(country: string, signal?: AbortSignal) {
 }
 
 /**
- * A country's channels, most watched first. Streams viewers keep failing to
- * play are left out until they've had time to recover.
+ * A country's channels in catalog order. Channel numbers and CH+/CH− follow
+ * this list, so it stays put as popularity changes.
  */
 export async function fetchCountryChannels(code: string, signal?: AbortSignal) {
-  const [response, ratings] = await Promise.all([
-    fetch(`/channels/${code}.json`, { signal }),
-    fetchRatings(code, signal),
-  ]);
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
-  const file: CatalogFile = await response.json();
-  const failing = new Set(ratings?.failing);
-  const minutes = ratings?.minutes ?? {};
-  return file.channels
+  return fetchCatalogChannels(code, signal);
+}
+
+/**
+ * The same country's channels, most watched first. Streams viewers keep
+ * failing to play are left out until they've had time to recover.
+ */
+export function rankPopular(channels: Channel[], ratings: Ratings | null) {
+  if (!ratings) return channels;
+  const failing = new Set(ratings.failing);
+  const minutes = ratings.minutes;
+  return channels
     .filter((channel) => !failing.has(channel.id))
-    .map((channel, order) => ({ channel, order, watched: minutes[channel.id] ?? 0 }))
+    .map((channel, order) => ({
+      channel,
+      order,
+      watched: minutes[channel.id] ?? 0,
+    }))
     .sort((a, b) => b.watched - a.watched || a.order - b.order)
-    .map(({ channel }): Channel => ({
-      ...channel,
-      country: file.country,
-      source: "iptv-org",
-    }));
+    .map(({ channel }) => channel);
+}
+
+function stampCatalogChannels(file: CatalogFile): Channel[] {
+  return file.channels.map((channel) => ({
+    ...channel,
+    country: file.country,
+    source: "iptv-org" as const,
+  }));
+}
+
+async function fetchCatalogChannels(code: string, signal?: AbortSignal) {
+  const response = await fetch(`/channels/${code}.json`, { signal });
+  if (response.status === 404) return [];
+  if (!response.ok)
+    throw new Error(`Catalog request failed (${response.status})`);
+  return stampCatalogChannels(await response.json());
+}
+
+let worldChannels: Channel[] | null = null;
+let worldRequest: Promise<Channel[]> | null = null;
+
+/**
+ * Every catalog channel, loaded once for Guide search. Popularity sorting and
+ * failing-stream hides stay on the per-country Popular list, which still uses ratings.
+ */
+export function fetchWorldChannels(codes: string[], signal?: AbortSignal) {
+  if (worldChannels) return Promise.resolve(worldChannels);
+  if (!worldRequest) {
+    worldRequest = Promise.all(codes.map((code) => fetchCatalogChannels(code)))
+      .then((lists) => {
+        worldChannels = lists.flat();
+        return worldChannels;
+      })
+      .catch((error) => {
+        worldRequest = null;
+        throw error;
+      });
+  }
+  if (!signal) return worldRequest;
+  return worldRequest.then((channels) => {
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    return channels;
+  });
+}
+
+const COUNTRY_ALIASES: Record<string, string[]> = {
+  US: ["usa", "america"],
+  GB: ["uk", "britain"],
+  AE: ["uae"],
+};
+
+export function searchTokens(query: string) {
+  return query
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function textHasToken(text: string, token: string) {
+  const value = text.toLowerCase();
+  if (token.length > 3) return value.includes(token);
+  return new RegExp(`(?:^|[^a-z0-9])${token}(?:$|[^a-z0-9])`).test(value);
+}
+
+function countryMatchesToken(country: CatalogCountry, token: string) {
+  if (textHasToken(country.name, token)) return true;
+  if (country.code.toLowerCase() === token) return true;
+  return COUNTRY_ALIASES[country.code]?.includes(token) ?? false;
+}
+
+export function countryMatchesQuery(country: CatalogCountry, query: string) {
+  const tokens = searchTokens(query);
+  if (!tokens.length) return true;
+  return tokens.every((token) => countryMatchesToken(country, token));
+}
+
+function channelMatchesToken(
+  channel: Channel,
+  token: string,
+  country?: CatalogCountry,
+) {
+  if (textHasToken(channel.name, token)) return true;
+  if (channel.quality && textHasToken(channel.quality, token)) return true;
+  if (channel.categories?.some((category) => textHasToken(category, token)))
+    return true;
+  if (channel.labels?.some((label) => textHasToken(label, token))) return true;
+  if (country && countryMatchesToken(country, token)) return true;
+  return false;
+}
+
+export function channelMatchesQuery(
+  channel: Channel,
+  query: string,
+  country?: CatalogCountry,
+) {
+  const tokens = searchTokens(query);
+  if (!tokens.length) return true;
+  return tokens.every((token) => channelMatchesToken(channel, token, country));
 }
 
 export async function fetchViewerCountry() {
@@ -122,7 +225,12 @@ export async function fetchViewerCountry() {
 
 function report(path: string, body: object) {
   const payload = JSON.stringify(body);
-  if (navigator.sendBeacon?.(path, new Blob([payload], { type: "application/json" }))) {
+  if (
+    navigator.sendBeacon?.(
+      path,
+      new Blob([payload], { type: "application/json" }),
+    )
+  ) {
     return;
   }
   void fetch(path, {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Coffee from "~/components/Coffee";
 import SidePanel from "~/components/SidePanel";
 import TV from "~/components/Tv";
 import TvGuide from "~/components/TvGuide";
@@ -79,23 +80,25 @@ export default function App() {
     <TvProvider>
       <div className={styles.app}>
         <main className={styles.scene}>
-        <div className={styles.wall} aria-hidden="true" />
-        <div className={styles.floor} aria-hidden="true" />
-        <div className={styles.lit} aria-hidden="true" />
-        <div className={styles.spill} aria-hidden="true">
-          <div className={styles.glow} />
-        </div>
-        <div className={styles.grain} aria-hidden="true" />
-        <div className={styles.map}>
-          <WorldClock />
-        </div>
-        <Lamp />
-        <div className={styles.stage}>
-          <div className={styles.shadow} aria-hidden="true" />
-          <TV />
-        </div>
-        <TvGuide />
-        <SidePanel />
+          <h1 className="visually-hidden">World TV by Studio BLR</h1>
+          <div className={styles.wall} aria-hidden="true" />
+          <div className={styles.floor} aria-hidden="true" />
+          <div className={styles.lit} aria-hidden="true" />
+          <div className={styles.spill} aria-hidden="true">
+            <div className={styles.glow} />
+          </div>
+          <div className={styles.grain} aria-hidden="true" />
+          <div className={styles.map}>
+            <WorldClock />
+          </div>
+          <Lamp />
+          <div className={styles.stage}>
+            <div className={styles.shadow} aria-hidden="true" />
+            <TV />
+          </div>
+          <Coffee />
+          <TvGuide />
+          <SidePanel />
         </main>
       </div>
     </TvProvider>

@@ -9,7 +9,7 @@ packages can import single files such as
 `@studioblr/assets/favicon/favicon-32x32.png`.
 `ui/` (`@studioblr/ui`) is a shadcn component registry with an Astro showcase
 page; see [its README](ui/README.md). Run it with `pnpm dev:ui`.
-`tv/` (`@studioblr/tv`) is a Vite + React app that renders Studio BLR TV, styled
+`tv/` (`@studioblr/tv`) is a Vite + React app that renders World TV by Studio BLR, styled
 with the landing page's SCSS template, and deployed as a Cloudflare Worker
 (channel ratings run in a Durable Object). It has one screen, so there's no
 router: the address bar's `?country=`, `?channel=` and `?url=` are read and

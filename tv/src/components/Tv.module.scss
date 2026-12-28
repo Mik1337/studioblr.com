@@ -362,10 +362,18 @@ $osd-green: #7dff9a;
 .noSignal {
   @extend %osd-text;
   position: absolute;
+  top: 50%;
+  left: 50%;
   padding: 0.2em 0.6em;
   font-size: clamp(#{fn.toVw(12)}, 3cqi, #{fn.toVw(40)});
   letter-spacing: 0.12em;
   background: rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  will-change: transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    will-change: auto;
+  }
 }
 
 .osd {

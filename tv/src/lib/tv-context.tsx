@@ -10,7 +10,9 @@ import {
 import {
   fetchCatalogIndex,
   fetchCountryChannels,
+  fetchCountryRatings,
   fetchViewerCountry,
+  rankPopular,
   type CatalogCountry,
   type Channel,
 } from "./channels";
@@ -38,6 +40,8 @@ type State = {
   /** The selected country: its stations are the lineup the set steps through. */
   country: string;
   stations: Stations;
+  /** The same channels, most watched first, for the Popular list. */
+  popular: Channel[];
   channel: Channel | null;
   browsing: Browse;
 };
@@ -81,7 +85,7 @@ const lineupOf = (stations: Stations) =>
 /**
  * The one place the country, the channel and the highlight change, so the
  * set, the remote, the guide and the map can never disagree. Selecting a
- * country tunes its most watched channel; tuning a channel selects its
+ * country tunes its first catalog channel; tuning a channel selects its
  * country.
  */
 export function TvProvider({ children }: { children: ReactNode }) {
@@ -89,6 +93,7 @@ export function TvProvider({ children }: { children: ReactNode }) {
     catalog: [],
     country: "",
     stations: { state: "loading" },
+    popular: [],
     channel: null,
     browsing: { view: "channels", id: null },
   });
@@ -119,15 +124,24 @@ export function TvProvider({ children }: { children: ReactNode }) {
       if (code !== live.current.country && live.current.browsing.view === "channels") {
         browse("channels");
       }
-      update({ country: code, stations: { state: "loading" } });
+      update({ country: code, stations: { state: "loading" }, popular: [] });
       try {
-        const channels = await fetchCountryChannels(code, controller.signal);
+        const [channels, ratings] = await Promise.all([
+          fetchCountryChannels(code, controller.signal),
+          fetchCountryRatings(code, controller.signal),
+        ]);
         if (request !== controller) return null;
-        update({ stations: { state: "ready", channels } });
+        update({
+          stations: { state: "ready", channels },
+          popular: rankPopular(channels, ratings),
+        });
         return channels;
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
-          update({ stations: { state: "error", message: "Couldn't load stations." } });
+          update({
+            stations: { state: "error", message: "Couldn't load stations." },
+            popular: [],
+          });
         }
         return null;
       }
@@ -170,7 +184,7 @@ export function TvProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Like Broadcast Atlas: open on the URL's channel if given, otherwise the
-  // viewer's own country, most watched first.
+  // viewer's own country, first channel in the catalog.
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -204,6 +218,7 @@ export function TvProvider({ children }: { children: ReactNode }) {
         live.current = {
           ...live.current,
           stations: { state: "error", message: "Couldn't load stations." },
+          popular: [],
         };
         setState(live.current);
       }

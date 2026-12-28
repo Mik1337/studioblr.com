@@ -627,6 +627,135 @@ function ClassicControls({
   );
 }
 
+const NO_SIGNAL_HOLD_MS = 4000;
+
+// Dead air: the caption holds in the centre, then walks the glass and turns
+// at the edges, the way older sets kept a still caption from burning in.
+function NoSignal() {
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const glass = el?.parentElement;
+    if (!el || !glass) return;
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let hold = 0;
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let last = 0;
+    let started = false;
+    let holding = true;
+
+    const bounds = () => {
+      const inset = Math.max(
+        4,
+        Math.min(glass.clientWidth, glass.clientHeight) * 0.03,
+      );
+      const maxX = Math.max(inset, glass.clientWidth - el.offsetWidth - inset);
+      const maxY = Math.max(inset, glass.clientHeight - el.offsetHeight - inset);
+      return { inset, maxX, maxY };
+    };
+
+    const paint = () => {
+      el.style.top = "0";
+      el.style.left = "0";
+      el.style.transform = `translate(${x}px, ${y}px)`;
+    };
+
+    const park = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      el.style.top = "";
+      el.style.left = "";
+      el.style.transform = "";
+    };
+
+    const start = () => {
+      if (reduce.matches) {
+        park();
+        return;
+      }
+      if (holding) {
+        park();
+        return;
+      }
+      const { inset, maxX, maxY } = bounds();
+      if (!started) {
+        x = (glass.clientWidth - el.offsetWidth) / 2;
+        y = (glass.clientHeight - el.offsetHeight) / 2;
+        x = Math.min(Math.max(inset, x), maxX);
+        y = Math.min(Math.max(inset, y), maxY);
+        const speed = Math.max(
+          26,
+          Math.min(glass.clientWidth, glass.clientHeight) * 0.16,
+        );
+        vx = speed * 0.9;
+        vy = speed * 0.68;
+        started = true;
+      } else {
+        x = Math.min(Math.max(inset, x), maxX);
+        y = Math.min(Math.max(inset, y), maxY);
+      }
+      paint();
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.048, (now - last) / 1000);
+      last = now;
+      const { inset, maxX, maxY } = bounds();
+      x += vx * dt;
+      y += vy * dt;
+      if (x <= inset) {
+        x = inset;
+        vx = Math.abs(vx);
+      } else if (x >= maxX) {
+        x = maxX;
+        vx = -Math.abs(vx);
+      }
+      if (y <= inset) {
+        y = inset;
+        vy = Math.abs(vy);
+      } else if (y >= maxY) {
+        y = maxY;
+        vy = -Math.abs(vy);
+      }
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+
+    hold = window.setTimeout(() => {
+      holding = false;
+      start();
+    }, NO_SIGNAL_HOLD_MS);
+    const resize = new ResizeObserver(start);
+    resize.observe(glass);
+    resize.observe(el);
+    const onReduce = () => start();
+    reduce.addEventListener("change", onReduce);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(hold);
+      resize.disconnect();
+      reduce.removeEventListener("change", onReduce);
+    };
+  }, []);
+
+  return (
+    <p ref={ref} className={styles.noSignal}>
+      No signal
+    </p>
+  );
+}
+
 function play(video: HTMLVideoElement) {
   void video.play().catch(() => {
     // Autoplay with sound was refused; fall back to a muted picture.
@@ -854,7 +983,7 @@ export default function TV() {
             onSignal={setSignal}
           />
         )}
-        {signal === "none" && <p className={styles.noSignal}>No signal</p>}
+        {signal === "none" && <NoSignal />}
         {osd && channel && (
           <p className={styles.osd} aria-hidden="true">
             <span>
